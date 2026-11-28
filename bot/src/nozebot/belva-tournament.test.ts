@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {priceOption} from './belva-tournament.js';
+import {finishRecapText,priceOption,reopenText,seasonStandings} from './belva-tournament.js';
 import {levelFor,levelThresholds,seasonScore,SEASON_EXAMPLE} from './belva-progress-designs.js';
 
 test('every bonus costs about the same buy price: the bet follows the buy multiplier',()=>{
@@ -25,4 +25,18 @@ test('grades have 5 increasing sub-levels each',()=>{
   assert.match(levelFor(300)!.label,/Bronze I$/);
   assert.match(levelFor(9_000)!.label,/Or I$/);
   assert.match(levelFor(260_000)!.label,/Obsidienne V$/);
+});
+
+test('finish recap mentions members, writes @name otherwise, with points and season rank', () => {
+  const standings = seasonStandings([
+    { id: 'a', name: 'A', places: [1] }, { id: 'b', name: 'B', places: [2] }, { id: 'c', name: 'C', places: [3] }, { id: 'd', name: 'D', places: [3] },
+  ]);
+  assert.deepEqual(standings.map(s => [s.id, s.points, s.rank]), [['a', 25, 1], ['b', 20, 2], ['c', 17, 3], ['d', 17, 3]]);
+  const text = finishRecapText('Tournoi du samedi 28 novembre', [{ id: 'c', slot: 'Z', place: 3 }, { id: 'a', slot: 'Fruit Party', place: 1 }, { id: 'b', slot: 'Y', place: 2 }],
+    standings, id => id === 'a' ? '<@a>' : `@${id.toUpperCase()}`);
+  assert.match(text, /^# 🏆 <@a> remporte le tournoi du samedi 28 novembre !/);
+  assert.match(text, /🥇 <@a> · 1re place · \*\*\+25 pts\*\* · 1er de la saison \(25 pts\)/);
+  assert.match(text, /🥉 @C · 3ᵉ place · \*\*\+17 pts\*\* · 3ᵉ de la saison \(17 pts\)/);
+  assert.ok(text.indexOf('🥇') < text.indexOf('🥈') && text.indexOf('🥈') < text.indexOf('🥉'));
+  assert.match(reopenText('Tournoi du samedi 5 décembre'), /^@everyone .*inscriptions du tournoi du samedi 5 décembre sont ouvertes/);
 });

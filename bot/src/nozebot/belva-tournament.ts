@@ -322,6 +322,21 @@ export function bracketCard(title:string,s:LiveState){
 }
 export const eliminationText=(userId:string,round:string,place:number)=>
   `⚔️ <@${userId}> est éliminé en **${round}** : **${place}ᵉ place** · **+${seasonPointsFor(place)} points** de saison. Merci d’avoir joué !`;
+// Classement de la saison (mois) : total des points de chaque joueur, ex aequo au même rang.
+export function seasonStandings(rows:readonly SeasonRow[]){
+  const all=rows.map(r=>({id:r.id,name:r.name,points:r.places.reduce<number>((sum,p)=>sum+(p?seasonPointsFor(p):0),0)})).sort((a,b)=>b.points-a.points);
+  return all.map(r=>({...r,rank:all.findIndex(x=>x.points===r.points)+1}));
+}
+type Finisher={id:string;slot:string;place:number};
+// Récap de fin : chaque joueur est mentionné s'il est membre du serveur, sinon écrit en @pseudo (mention passée en paramètre).
+export function finishRecapText(title:string,finishers:readonly Finisher[],standings:ReturnType<typeof seasonStandings>,mention:(id:string)=>string){
+  const sorted=[...finishers].sort((a,b)=>a.place-b.place),champ=sorted[0];
+  const medal=(p:number)=>['🥇','🥈','🥉'][p-1]??'▫️';
+  const lines=sorted.map(f=>{const st=standings.find(x=>x.id===f.id);
+    return `${medal(f.place)} ${mention(f.id)} · ${f.place===1?'1re':`${f.place}ᵉ`} place · **+${seasonPointsFor(f.place)} pts**${st?` · ${st.rank===1?'1er':`${st.rank}ᵉ`} de la saison (${st.points} pts)`:''}`;});
+  return [`# 🏆 ${mention(champ.id)} remporte le ${title.replace(/^Tournoi/,'tournoi')} !`,`Avec **${champ.slot}**. Bravo à tous les participants !`,'',`### Points de saison gagnés`,...lines].join('\n');
+}
+export const reopenText=(title:string)=>`@everyone 🟢 **Les inscriptions du ${title.replace(/^Tournoi/,'tournoi')} sont ouvertes !** Choisis ta machine avec **/tournoi** ci-dessous. Tirage automatique samedi à 18 h, bonne chance à tous !`;
 export const championText=(userId:string,slot:string)=>
   `🏆 <@${userId}> remporte le tournoi avec **${slot}** : **1re place** · **+${seasonPointsFor(1)} points** de saison ! Les inscriptions du prochain tournoi sont ouvertes : **/tournoi**.`;
 
@@ -356,11 +371,23 @@ async function followBracket(client:Client,pool:Pool,config:LunaLiveApiConfig,se
   if(b.champion&&s.tournament.status==='done'){
     const fresh=(await pool.query(`INSERT INTO belva_tournament_pings(tournament_id,discord_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING 1`,[t.id,'champion:'+b.champion])).rowCount;
     if(fresh){
-      const champ={content:championText(b.champion,s.players[b.champion]?.slot??''),allowedMentions:{users:[b.champion]}};
-      await channel?.send(champ);await lcn?.send(champ);
       await refreshSeason(client,pool);
+      const finishers=Object.entries(b.places).map(([id,place])=>({id,slot:s.players[id]?.slot??'',place}));
+      const season=await seasonData(pool,monthOf(new Date()));
+      const standings=seasonStandings(season.rows);
+      for(const ch of [channel,lcn]){
+        if(!ch)continue;
+        const members=new Set<string>();
+        for(const f of finishers)if(await ch.guild.members.fetch(f.id).then(()=>true).catch(()=>false))members.add(f.id);
+        const name=(id:string)=>s.players[id]?.rumble??s.players[id]?.name??'joueur';
+        await ch.send({content:finishRecapText(t.title,finishers,standings,id=>members.has(id)?`<@${id}>`:`@${name(id)}`),allowedMentions:{users:[...members]}}).catch(e=>console.error('[nozebot] récap tournoi',e?.message??e));
+      }
       // Les inscriptions du tournoi suivant s'ouvrent dès qu'un vainqueur est désigné, au même prix.
-      if(!await current(pool)&&await isApproved(pool,'tournament'))await openTournament(client,pool,t.buy_cents,client.user!.id);
+      if(!await current(pool)&&await isApproved(pool,'tournament')){
+        const next=await titleFor(pool);
+        for(const ch of [channel,lcn])await ch?.send({content:reopenText(next),allowedMentions:{parse:['everyone']}}).catch(e=>console.error('[nozebot] réouverture tournoi',e?.message??e));
+        await openTournament(client,pool,t.buy_cents,client.user!.id,next);
+      }
     }
   }
 }
