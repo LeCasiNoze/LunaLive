@@ -27,7 +27,7 @@ export async function lcnGuideCard(client:Client){
 }
 
 async function designs(client:Client):Promise<Design[]>{
-  const cards=(await lcnCards(client)).map(c=>({key:c.key,title:c.title,where:c.key==='lcn-links'?'Salons RUMBLE, LUNALIVE, INSTAGRAM, YOUTUBE':`<#${c.channel}>`,
+  const cards=(await lcnCards(client)).map(c=>({key:c.key,title:c.title,where:c.key==='lcn-links'?'Salons RUMBLE, LUNALIVE, INSTAGRAM, YOUTUBE':'where' in c&&c.where?c.where:`<#${c.channel}>`,
     previews:async()=>c.key==='lcn-links'?Object.values(LINK_CARDS).map(b=>v2(b())):[v2(c.build())]}));
   return [...cards,
     {key:'lcn-race',title:'Wager race Rainbet',where:'WAGER-RACE · ⚠️ Valider vide le salon et n’y laisse que cette carte',

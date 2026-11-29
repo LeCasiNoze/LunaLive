@@ -1,10 +1,11 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {MessageFlags,type Client,type Message,type TextChannel} from 'discord.js';
+import {ChannelType,MessageFlags,PermissionFlagsBits,type Client,type Message,type TextChannel} from 'discord.js';
 import type {Pool} from 'pg';
 import {isApproved} from './belva-approval.js';
 import {LINK_BUTTON} from './belva-info.js';
-import {LCN_GUILD,findChannel} from './belva-guilds.js';
+import {LCN_GUILD,findChannel,lcnName} from './belva-guilds.js';
+import {lcnRole} from './lcn-role-spec.js';
 import * as L from './belva-layout.js';
 import {LCN_TICKETS,ticketCtx} from './belva-roles.js';
 import {TICKET_PANEL_ID,ticketKindOptions} from './belva-tickets.js';
@@ -82,6 +83,62 @@ export function notifCard(){
     {type:1,components:[L.btn('Ouvrir le serveur sans notifications','🔓',1,'nozebot:notifications:none')]},
     L.T('-# Dernière étape : sans ce choix, tu ne vois que le règlement et ce salon.'),
   ]);
+}
+
+// Salon 🔗 lier-mon-compte (comme chez Belva) : la liaison vaut pour les deux Discord et les deux chats Rumble.
+export function accountCard(){
+  return card([
+    L.T('# 🔗 Relie ton compte Rumble'),L.T('Ton pseudo Rumble est reconnu sur le Discord : BCoins, XP, hunt et tournoi sont comptés sur ton compte.\n-# 30 secondes, une seule fois. La liaison vaut aussi sur le Discord de Belva.'),
+    L.LINE,
+    L.T('### Comment faire\n**1 ·** Clique sur **Lier mon Rumble** juste en dessous.\n**2 ·** Le bot t’envoie en message privé une commande `!lier …`.\n**3 ·** **Un live est en cours ?** Colle-la dans le chat Rumble de LeCasiNoze (ou de Belva). **Hors live ?** Suis le message privé : tu la postes en commentaire sous une vidéo, puis tu cliques sur **Vérifier mon commentaire**.\n-# La commande est valable 10 minutes et ne sert qu’une fois. Ouvre tes messages privés pour la recevoir.'),
+    {type:1,components:[L.btn('Lier mon Rumble','🔗',1,LINK_BUTTON),L.link('Ouvrir le live','🟢','https://rumble.com/user/LeCasiNoze/live')]},
+    L.GAP,
+    L.T('-# Une fois lié, ton pseudo sur le serveur devient ton pseudo Rumble.\n-# Ton compte est déjà lié ? Le bouton te le confirme. Pour changer de compte, ouvre un ticket.'),
+  ]);
+}
+
+// Salon 🎁 toutes-les-offres (comme chez Belva) : le récap des trois casinos, chaque ligne mène au salon de l'offre.
+export function offersCard(){
+  const row=(text:string,id:string)=>({type:9,components:[L.T(text)],accessory:go('Voir l’offre','👉',id)});
+  return card([
+    L.T('# 🎁 Toutes les offres casino'),L.T('Choisis ton casino : chaque salon contient l’offre complète et les boutons pour en profiter en 2 clics.'),
+    L.LINE,
+    row(`## ⭐ ${L.logo('rainbet')} Rainbet · partenaire principal
+**+20 % de rakeback** avec le code **NIVORANET**
+🏁 Wager race du mois : **200 $** pour le top 3 (100 / 60 / 40)`,C.rainbet),
+    L.LINE,
+    L.T('### 🎰 Nos autres casinos'),
+    row(`**${L.logo('betportal')} Betportal**
+Jusqu’à **30 €** de 1er dépôt remboursé
+-# Bienvenue sur 3 dépôts : jusqu’à 1 000 € de bonus + 250 free spins`,C.betportal),
+    L.GAP,
+    row(`**${L.logo('celsius')} Celsius**
+Jusqu’à **30 €** de 1er dépôt remboursé
+-# Bienvenue sur 2 dépôts : 100 % puis 200 % de bonus`,C.celsius),
+    L.LINE,
+    L.T('### 📋 En bref\n**Remboursement** · tu déposes avec notre lien, on te rembourse ton 1er dépôt (jusqu’à 30 €), de préférence sur un casino où tu n’as pas encore de compte.\n**Vérification** · inscrit avec notre lien ? Fais vérifier ton compte : tu reçois ✅ Joueur Vérifié.'),
+    {type:1,components:[go('Ouvrir un ticket','🎫',C.ticket)]},
+    L.T('-# 18+ · Offres partenaires, liens affiliés · Selon pays et éligibilité · Joue de façon responsable. Joueurs Info Service : 09 74 75 13 13.'),
+  ]);
+}
+
+// Salons créés par le bot à la validation de leur carte, visibles une fois le parcours d'arrivée terminé (🌑 Nouveau-Né).
+type NewChannel={emoji:string;name:string;category:string;first:boolean;topic:string};
+const NEW_CHANNELS:Record<string,NewChannel>={
+  'lcn-link':{emoji:'🔗',name:'lier-mon-compte',category:'bienvenue',first:false,topic:'Relie ton compte Rumble au Discord.'},
+  'lcn-offers':{emoji:'🎁',name:'toutes-les-offres',category:'bonuscasino',first:true,topic:'Le récap de toutes les offres casino de LeCasiNoze.'},
+};
+const letters=(s:string)=>s.normalize('NFKD').replace(/[^a-z]/gi,'').toLowerCase();
+async function channelFor(client:Client,spec:NewChannel){
+  const g=await client.guilds.fetch(LCN_GUILD());
+  const found=await findChannel(g,spec.name);if(found)return found.id;
+  const cat=(await g.channels.fetch()).find(c=>c?.type===ChannelType.GuildCategory&&letters(c.name).includes(spec.category));
+  const V=PermissionFlagsBits.ViewChannel,S=PermissionFlagsBits.SendMessages;
+  const ch=await g.channels.create({name:lcnName(spec.emoji,spec.name),type:ChannelType.GuildText,parent:cat?.id,topic:spec.topic,
+    permissionOverwrites:[{id:g.id,deny:[V,S]},{id:lcnRole('invite').id!,allow:[V],deny:[S]},
+      {id:client.user!.id,allow:[V,S,PermissionFlagsBits.EmbedLinks,PermissionFlagsBits.AttachFiles]}]});
+  if(spec.first&&cat)await ch.setPosition(0).catch(()=>undefined);
+  return ch.id;
 }
 
 // Même système de tickets que chez Belva (remboursements, vérifications), avec les casinos et le staff de LeCasiNoze.
@@ -206,6 +263,8 @@ export async function lcnCards(client:Client){
     {key:'lcn-celsius',title:'Celsius',channel:C.celsius,build:celsiusCard},
     {key:'lcn-nozebot',title:'Guide NozeBot (BCoins)',channel:C.nozebot,build:nozebotCard},
     {key:'lcn-shop',title:'Le shop',channel:C.shop,build:shopCard},
+    {key:'lcn-link',title:'Lier mon compte',channel:'',where:'Nouveau salon LIER-MON-COMPTE dans BIENVENUE',build:accountCard},
+    {key:'lcn-offers',title:'Toutes les offres casino',channel:'',where:'Nouveau salon TOUTES-LES-OFFRES en haut de BONUS CASINO',build:offersCard},
     {key:'lcn-links',title:'Salons liens (Rumble, LunaLive, Instagram, YouTube)',channel:'',build:()=>LINK_CARDS.rumble()},
   ];
 }
@@ -230,6 +289,8 @@ export async function ensureLcnCards(client:Client,pool?:Pool){
   for(const c of await lcnCards(client)){
     if(!await isApproved(pool,c.key))continue;
     if(c.key==='lcn-links'){for(const [k,b] of Object.entries(LINK_CARDS))await place(client,C[k as keyof typeof C],b()).catch(e=>console.error('[nozebot] carte',k,e?.message||e));continue;}
-    await place(client,c.channel,c.build()).catch(e=>console.error('[nozebot] carte',c.key,e?.message||e));
+    const spec=NEW_CHANNELS[c.key];
+    const channel=spec?await channelFor(client,spec).catch(e=>{console.error('[nozebot] salon',c.key,e?.message||e);return '';}):c.channel;
+    if(channel)await place(client,channel,c.build()).catch(e=>console.error('[nozebot] carte',c.key,e?.message||e));
   }
 }
