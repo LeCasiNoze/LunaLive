@@ -244,9 +244,11 @@ async function handleRulesAcceptance(interaction: Interaction, config: NozeBotCo
   await interaction.editReply({
     content: member.roles.cache.has(config.memberRoleId)
       ? `✅ Tu as déjà accès au serveur. Tes notifications restent modifiables dans <#${config.notificationChannelId}>.`
-      : `✅ Règlement accepté ! Dernière étape : choisis tes notifications dans <#${config.notificationChannelId}> ou continue sans notification. Le serveur s’ouvrira ensuite.`,
+      : `✅ Règlement accepté !\n⚠️ **Le serveur est encore caché.** Dernière étape obligatoire : choisis tes notifications dans <#${config.notificationChannelId}>, ou clique sur « Ouvrir sans notifications » ci-dessous.`,
     components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Choisir mes notifications").setURL(`https://discord.com/channels/${config.guildId}/${config.notificationChannelId}`)
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Choisir mes notifications").setURL(`https://discord.com/channels/${config.guildId}/${config.notificationChannelId}`),
+      ...(member.roles.cache.has(config.memberRoleId) ? [] : [
+        new ButtonBuilder().setStyle(ButtonStyle.Primary).setEmoji("🔓").setLabel("Ouvrir sans notifications").setCustomId(BUTTON_NO_NOTIFICATIONS)])
     )],
     allowedMentions: { parse: [] },
   });
@@ -265,7 +267,8 @@ async function handleNotificationSelection(interaction: Interaction, config: Noz
     return true;
   }
   const allowed = new Set<string>(config.notificationRoleIds);
-  const selected = interaction.isStringSelectMenu() ? interaction.values.filter((roleId) => allowed.has(roleId)) : [];
+  const selected = interaction.isStringSelectMenu() && !interaction.values.includes("none")
+    ? interaction.values.filter((roleId) => allowed.has(roleId)) : [];
   const toRemove = config.notificationRoleIds.filter(
     (roleId) => member.roles.cache.has(roleId) && !selected.includes(roleId)
   );

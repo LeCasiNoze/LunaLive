@@ -35,7 +35,7 @@ export function rulesCard(){
       '**5 ·** Utilise les salons pour leur sujet et écoute l’équipe de modération.',
       '**6 ·** Garde une ambiance adulte, détendue et agréable.'].join('\n')),
     L.LINE,
-    ...L.step('✅ Pour ouvrir le serveur','Accepte le règlement, puis choisis tes notifications (ou continue sans). Le reste du serveur se dévoile tout seul.',
+    ...L.step('✅ Pour ouvrir le serveur','**Deux étapes :** accepte le règlement, puis **choisis tes notifications** (ou « aucune »). Le reste du serveur reste caché tant que la 2ᵉ étape n’est pas faite.',
       [L.btn('J’accepte le règlement','✅',3,'nozebot:rules:accept')]),
     L.GAP,
     ...L.step('🔗 Relie ton compte Rumble','Ça remplace l’ancien !linkme : un clic, le bot t’envoie la marche à suivre en privé. Ta liaison vaut aussi sur le Discord de Belva.',
@@ -65,19 +65,22 @@ export function startCard(ch:{hunt?:string;tournament?:string}){
 
 export function notifCard(){
   return card([
-    L.T('# 🔔 Tes notifications'),L.T('Choisis ce qui te ping. Tu peux revenir changer d’avis quand tu veux.'),
+    L.T('# 🔔 Tes notifications'),
+    L.T('## ⚠️ Étape obligatoire pour voir le serveur\n> Tant que tu n’as pas fait ton choix ici, **le reste du Discord reste caché**.\n> Choisis au moins une option dans le menu, **ou « 🔕 Aucune notification »**, et tout s’ouvre.'),
     L.LINE,
+    L.T('Choisis ce qui te ping. Tu peux revenir changer d’avis quand tu veux.'),
     L.T(['🟢 **Lives** · une alerte dès que LeCasiNoze passe en direct (Rumble + LunaLive).','▶️ **YouTube** · les nouvelles vidéos et les meilleurs moments.',
       '📸 **Instagram** · les nouveaux Reels et les annonces.','🎉 **Giveaways** · les concours et opérations de la commu.','🤖 **AutoMod & Auto Hunt** · les lancements et les étapes importantes.'].join('\n')),
     L.GAP,
-    select('nozebot:notifications','Choisir mes notifications…',0,5,[
+    select('nozebot:notifications','👉 Choisis ici pour ouvrir le serveur…',0,6,[
+      {label:'Aucune notification',value:'none',description:'Ouvre le serveur sans être pingé.',emoji:{name:'🔕'}},
       {label:'Lives — Rumble + LunaLive',value:'1188926242519523328',description:'Une alerte dès que LeCasiNoze passe en direct.',emoji:{name:'🟢'}},
       {label:'Nouvelles vidéos YouTube',value:'1188926088852799578',description:'Une alerte lorsqu’une nouvelle vidéo sort.',emoji:{name:'▶️'}},
       {label:'Nouveautés Instagram',value:'1217875557631393923',description:'Les Reels et publications importantes.',emoji:{name:'📸'}},
       {label:'Giveaways',value:'1188926393946484783',description:'Une alerte lorsqu’une opération commence.',emoji:{name:'🎉'}},
       {label:'AutoMod & Auto Hunt',value:'1556031808603291689',description:'Lancements, étapes du Hunt et ouvertures imminentes.',emoji:{name:'🤖'}}]),
-    {type:1,components:[L.btn('Continuer sans notifications','➡️',2,'nozebot:notifications:none')]},
-    L.T('-# Dernière étape pour ouvrir le serveur : valide tes choix, ou continue sans notifications.'),
+    {type:1,components:[L.btn('Ouvrir le serveur sans notifications','🔓',1,'nozebot:notifications:none')]},
+    L.T('-# Dernière étape : sans ce choix, tu ne vois que le règlement et ce salon.'),
   ]);
 }
 
