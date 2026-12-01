@@ -11,6 +11,7 @@ import {
   handTotal,
   isBlackjack,
   nextHandOrEnd,
+  dealerMustPlay,
   playDealerToEnd,
   settle,
   startGame,
@@ -177,8 +178,7 @@ async function settleSession(
 ): Promise<SessionRow> {
   const userId = Number(row.user_id);
   game.finished = true;
-  const allBust = game.hands.every((hand) => handTotal(hand.cards) > 21);
-  if (!allBust && !isBlackjack(game.hands[0]?.cards || [])) playDealerToEnd(game);
+  if (dealerMustPlay(game)) playDealerToEnd(game);
   const settled = settle(game);
 
   for (const hand of settled.perHand) {

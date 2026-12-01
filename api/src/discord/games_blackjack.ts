@@ -260,6 +260,11 @@ export function nextHandOrEnd(g: BJGame): "next_hand" | "finish" {
   return "finish";
 }
 
+// Un As + figure obtenu après un split vaut 21, pas un blackjack naturel : la banque doit jouer.
+export function dealerMustPlay(g: BJGame): boolean {
+  return !g.hands.every((h) => handTotal(h.cards) > 21) && !(g.hands.length === 1 && isBlackjack(g.hands[0].cards));
+}
+
 export function playDealerToEnd(g: BJGame): void {
   // dealer already has up + hole in g.dealer
   while (handTotal(g.dealer) < 17) g.dealer.push(deal(g));

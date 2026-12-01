@@ -1,7 +1,7 @@
 import {randomInt,randomUUID} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
 import {inTransaction} from '../automod-shop/wallet.js';
-import {canSplit,currentHand,doDouble,doHit,doSplit,doStand,handTotal,isBlackjack,nextHandOrEnd,playDealerToEnd,settle,startGame,type BJFinish,type BJGame} from '../discord/games_blackjack.js';
+import {canSplit,currentHand,dealerMustPlay,doDouble,doHit,doSplit,doStand,handTotal,isBlackjack,nextHandOrEnd,playDealerToEnd,settle,startGame,type BJFinish,type BJGame} from '../discord/games_blackjack.js';
 import {coinsSchema,InsufficientCoins,walletSid} from './wallet.js';
 
 // Blackjack en points de chaîne (NozeCoins / BCoins) : même moteur que le blackjack Rubis, portefeuille nozecoin_accounts.
@@ -40,7 +40,7 @@ function view(row:Row,balance:number){
 
 async function finish(c:PoolClient,sid:number,uid:string,row:Row,g:BJGame):Promise<Row>{
  g.finished=true;
- if(!g.hands.every(h=>handTotal(h.cards)>21)&&!isBlackjack(g.hands[0]?.cards||[]))playDealerToEnd(g);
+ if(dealerMustPlay(g))playDealerToEnd(g);
  const s=settle(g);
  for(const h of s.perHand){
   const credit=s.isNaturalBlackjack&&h.i===1&&h.kind==='win'?Math.floor(h.bet*2.5):h.kind==='win'?h.bet*2:h.kind==='push'?h.bet:0;
