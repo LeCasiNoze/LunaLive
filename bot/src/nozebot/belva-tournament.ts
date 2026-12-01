@@ -154,8 +154,13 @@ async function refreshCard(client:Client,pool:Pool,t:Tournament){
 const monthOf=(d:Date)=>{const p=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(d);
   return `${p.find(x=>x.type==='year')!.value}-${p.find(x=>x.type==='month')!.value}`;};
 const monthLabel=(d:Date)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',month:'long',year:'numeric'}).format(d);
+// Exception décidée par Lucas le 01/12/2026 : la saison de novembre (un seul tournoi joué) continue jusqu'à fin décembre.
+const MERGED_MONTHS:Record<string,string>={'2026-12':'2026-11'};
+const SEASON_LABELS:Record<string,string>={'2026-11':'novembre – décembre 2026'};
+export const seasonOf=(d:Date)=>{const m=monthOf(d);return MERGED_MONTHS[m]??m;};
+export const seasonMonths=(season:string)=>[season,...Object.keys(MERGED_MONTHS).filter(m=>MERGED_MONTHS[m]===season)];
 async function seasonData(pool:Pool,month:string){
-  const ts=(await pool.query(`SELECT id FROM belva_tournaments WHERE status='done' AND to_char(COALESCE(draw_at,finished_at) AT TIME ZONE 'Europe/Paris','YYYY-MM')=$1 ORDER BY finished_at`,[month])).rows.map(r=>Number(r.id));
+  const ts=(await pool.query(`SELECT id FROM belva_tournaments WHERE status='done' AND to_char(COALESCE(draw_at,finished_at) AT TIME ZONE 'Europe/Paris','YYYY-MM')=ANY($1::text[]) ORDER BY finished_at`,[seasonMonths(month)])).rows.map(r=>Number(r.id));
   const es=(await pool.query(`SELECT tournament_id,discord_id,display_name,place FROM belva_tournament_entries WHERE tournament_id=ANY($1::int[])`,[ts])).rows;
   const rows=new Map<string,SeasonRow>();
   for(const e of es){const r=rows.get(e.discord_id)??{name:e.display_name,id:String(e.discord_id),places:ts.map(()=>null)};r.name=e.display_name;r.places[ts.indexOf(Number(e.tournament_id))]=e.place??null;rows.set(e.discord_id,r);}
@@ -164,21 +169,31 @@ async function seasonData(pool:Pool,month:string){
 export async function refreshSeason(client:Client,pool:Pool){
   if(!await isApproved(pool,'season'))return;
   const guild=await client.guilds.fetch(GUILD_ID());
-  const now=new Date(),month=monthOf(now);
+  const now=new Date(),month=seasonOf(now),label=SEASON_LABELS[month]??monthLabel(now);
+  // Copie sur le Discord LeCasiNoze : les joueurs absents de ce serveur sont nommés au lieu d'être mentionnés.
+  const lcnRanking=await lcnChannel(client,'🏅','classements','Classement de la saison du tournoi, commun avec le Discord de Belva.');
+  const toLcn=async(season:string,s:Parameters<typeof seasonCard>[0])=>{
+    if(!lcnRanking)return;
+    const rows=[];for(const r of s.rows)rows.push(r.id&&await lcnRanking.guild.members.fetch(r.id).then(()=>true).catch(()=>false)?r:{...r,id:undefined});
+    await mirror(client,pool,'season',season,lcnRanking,seasonCard({...s,rows}));
+  };
   const open=(await pool.query(`SELECT * FROM belva_seasons WHERE final=false`)).rows as {month:string;label:string;channel_id:string;message_id:string}[];
   for(const s of open.filter(s=>s.month!==month)){
     const ch=await client.channels.fetch(s.channel_id).catch(()=>null) as TextChannel|null;
     const msg=await ch?.messages.fetch(s.message_id).catch(()=>null);
-    await msg?.edit(seasonCard({month:s.label,...await seasonData(pool,s.month),final:true}));
+    const final={month:SEASON_LABELS[s.month]??s.label,...await seasonData(pool,s.month),final:true};
+    await msg?.edit(seasonCard(final));
+    await toLcn(s.month,final);
     await pool.query(`UPDATE belva_seasons SET final=true WHERE month=$1`,[s.month]);
   }
   const data=await seasonData(pool,month);if(!data.total)return;
-  const card=seasonCard({month:monthLabel(now),...data});
+  const card=seasonCard({month:label,...data});
+  await toLcn(month,{month:label,...data});
   const row=(await pool.query(`SELECT * FROM belva_seasons WHERE month=$1`,[month])).rows[0];
   const ch=row?await client.channels.fetch(row.channel_id).catch(()=>null) as TextChannel|null:await ensureChannel(guild,SEASON_CHANNEL,'Classement de la saison du tournoi : un message par mois, l’historique reste.');
   const msg=row?await ch?.messages.fetch(row.message_id).catch(()=>null):null;
   if(msg)await msg.edit(card);
-  else if(ch){const m=await ch.send(card);await pool.query(`INSERT INTO belva_seasons(month,label,channel_id,message_id) VALUES($1,$2,$3,$4) ON CONFLICT(month) DO UPDATE SET channel_id=$3,message_id=$4`,[month,monthLabel(now),ch.id,m.id]);}
+  else if(ch){const m=await ch.send(card);await pool.query(`INSERT INTO belva_seasons(month,label,channel_id,message_id) VALUES($1,$2,$3,$4) ON CONFLICT(month) DO UPDATE SET channel_id=$3,message_id=$4`,[month,label,ch.id,m.id]);}
 }
 
 const linkedRumble=async(pool:Pool,discordId:string)=>!!(await pool.query(`SELECT 1 FROM automod_discord_links l JOIN streamers s ON s.id=l.streamer_id WHERE lower(s.slug) IN ${LINK_SLUGS} AND l.discord_user_id=$1`,[discordId]).catch(()=>({rowCount:0}))).rowCount;
@@ -373,7 +388,7 @@ async function followBracket(client:Client,pool:Pool,config:LunaLiveApiConfig,se
     if(fresh){
       await refreshSeason(client,pool);
       const finishers=Object.entries(b.places).map(([id,place])=>({id,slot:s.players[id]?.slot??'',place}));
-      const season=await seasonData(pool,monthOf(new Date()));
+      const season=await seasonData(pool,seasonOf(new Date()));
       const standings=seasonStandings(season.rows);
       for(const ch of [channel,lcn]){
         if(!ch)continue;
@@ -402,5 +417,6 @@ export function startBelvaTournament(client:Client,pool:Pool|undefined,config:Lu
   const ensureFirst=async()=>{if(!(await pool.query(`SELECT 1 FROM belva_tournaments LIMIT 1`)).rowCount&&await isApproved(pool,'tournament'))await openTournament(client,pool,BUY_CENTS(),client.user!.id);};
   setInterval(()=>{if(busy)return;busy=true;void schema(pool).then(ensureFirst).then(()=>followBracket(client,pool,config,seen)).catch(e=>console.error('[nozebot] bracket tournoi',e)).finally(()=>{busy=false;});},15_000).unref();
   // Fige la saison du mois écoulé même sans nouveau tournoi.
-  setInterval(()=>void schema(pool).then(()=>refreshSeason(client,pool)).catch(e=>console.error('[nozebot] saison tournoi',e)),60*60_000).unref();
+  const season=()=>void schema(pool).then(()=>refreshSeason(client,pool)).catch(e=>console.error('[nozebot] saison tournoi',e));
+  setTimeout(season,90_000).unref();setInterval(season,60*60_000).unref();
 }

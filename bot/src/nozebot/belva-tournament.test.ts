@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {finishRecapText,priceOption,reopenText,seasonStandings} from './belva-tournament.js';
+import {finishRecapText,priceOption,reopenText,seasonMonths,seasonOf,seasonStandings} from './belva-tournament.js';
 import {levelFor,levelThresholds,seasonScore,SEASON_EXAMPLE} from './belva-progress-designs.js';
 
 test('every bonus costs about the same buy price: the bet follows the buy multiplier',()=>{
@@ -39,4 +39,13 @@ test('finish recap mentions members, writes @name otherwise, with points and sea
   assert.match(text, /🥉 @C · 3ᵉ place · \*\*\+17 pts\*\* · 3ᵉ de la saison \(17 pts\)/);
   assert.ok(text.indexOf('🥇') < text.indexOf('🥈') && text.indexOf('🥈') < text.indexOf('🥉'));
   assert.match(reopenText('Tournoi du samedi 5 décembre'), /^@everyone .*inscriptions du tournoi du samedi 5 décembre sont ouvertes/);
+});
+
+test('the November 2026 season runs until the end of December, then seasons are monthly again', () => {
+  assert.equal(seasonOf(new Date('2026-11-28T18:00:00Z')), '2026-11');
+  assert.equal(seasonOf(new Date('2026-12-01T09:00:00Z')), '2026-11');
+  assert.equal(seasonOf(new Date('2026-12-31T22:30:00Z')), '2026-11');
+  assert.equal(seasonOf(new Date('2026-12-31T23:30:00Z')), '2027-01');
+  assert.deepEqual(seasonMonths('2026-11'), ['2026-11', '2026-12']);
+  assert.deepEqual(seasonMonths('2027-01'), ['2027-01']);
 });
