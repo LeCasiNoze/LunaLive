@@ -5,7 +5,7 @@ const en = {
     homeDesc: 'The 3 casino offers the Big Win Daily streamers play with: Rainbet code NIVORANET, Celsius up to €2,000 + 250 FS, Betportal up to €1,000 + 250 FS.',
     reviewTitle: '{name} Bonus & Review {year} – {headline} | Big Win Daily',
     reviewDesc: '{name}: {headline}. Every condition explained in plain words – how to claim, wagering rules, what to play. Checked {date}.',
-    guideTitle: 'Casino Bonus Wagering Explained (with examples) | Big Win Daily',
+    guideTitle: 'What Is Casino Bonus Wagering? Examples & Rules | Big Win Daily',
     guideDesc: 'What wagering, max bet, bonus caps and free spin values really mean – explained in five minutes with worked examples, before you claim any casino bonus.',
     aboutTitle: 'About Big Win Daily – who we are & how we pick offers',
     aboutDesc: 'Big Win Daily is run by casino streamers. Here is how we choose offers, how we earn money, and what we will never do.',
@@ -205,8 +205,8 @@ const en = {
     crumbs: 'Comparisons',
   },
   guide: {
-    h1: 'Casino bonuses, explained in five minutes',
-    intro: 'Bonuses look simple on a banner. The real value is in four rules. Learn them once and you will never be surprised again.',
+    h1: 'What is casino bonus wagering?',
+    intro: 'Wagering is how much you must bet before bonus money can be withdrawn: a €100 bonus with 35× wagering means €3,500 of bets. Below are the four rules that decide what a bonus is really worth, with examples.',
     sections: [
       {h: '1. Wagering: the rule that matters most', p: 'Wagering (or playthrough) is how much you must bet before bonus money can be withdrawn. Example: a €100 bonus with 35× wagering means €3,500 of bets. Some offers count only the bonus, others the deposit + bonus – always check which.'},
       {h: '2. Maximum bet', p: 'While wagering, most casinos limit your stake – for example €5 per spin. Going over it, even once, can void the bonus and its winnings.'},

@@ -6,7 +6,7 @@ const de: Dict = {
     homeDesc: 'Die 3 Casino-Angebote der Big-Win-Daily-Streamer: Rainbet Code NIVORANET, Celsius bis 2.000 € + 250 Freispiele, Betportal bis 1.000 € + 250 Freispiele.',
     reviewTitle: '{name} Bonus & Test {year} – {headline} | Big Win Daily',
     reviewDesc: '{name}: {headline}. Alle Bedingungen einfach erklärt – Bonus sichern, Umsatzbedingungen, was du spielen kannst. Geprüft am {date}.',
-    guideTitle: 'Casino Bonus Umsatzbedingungen einfach erklärt | Big Win Daily',
+    guideTitle: 'Wie funktionieren Umsatzbedingungen bei Casino Boni? | Big Win Daily',
     guideDesc: 'Was Umsatzbedingungen, Maximaleinsatz, Gewinnlimit und Freispiel-Werte wirklich bedeuten – in fünf Minuten mit Beispielen, bevor du einen Casino Bonus aktivierst.',
     aboutTitle: 'Über Big Win Daily – wer wir sind & wie wir Angebote wählen',
     aboutDesc: 'Big Win Daily wird von Casino-Streamern betrieben. So wählen wir Angebote aus, so verdienen wir Geld und das werden wir niemals tun.',
@@ -206,8 +206,8 @@ const de: Dict = {
     crumbs: 'Vergleiche',
   },
   guide: {
-    h1: 'Casino Boni in fünf Minuten erklärt',
-    intro: 'Boni sehen auf einem Banner einfach aus. Der echte Wert steckt in vier Regeln. Lerne sie einmal und du wirst nie wieder überrascht.',
+    h1: 'Wie funktionieren Umsatzbedingungen bei Casino Boni?',
+    intro: 'Die Umsatzbedingungen legen fest, wie viel du setzen musst, bevor Bonusgeld ausgezahlt werden kann: Ein 100-€-Bonus mit 35-fachem Umsatz bedeutet 3.500 € an Einsätzen. Unten findest du die vier Regeln, die über den echten Wert eines Bonus entscheiden, mit Beispielen.',
     sections: [
       {h: '1. Umsatzbedingungen: die wichtigste Regel', p: 'Die Umsatzbedingungen (auch Durchspielbedingungen) legen fest, wie viel du setzen musst, bevor Bonusgeld ausgezahlt werden kann. Beispiel: Ein 100-€-Bonus mit 35-fachem Umsatz bedeutet 3.500 € an Einsätzen. Manche Angebote zählen nur den Bonus, andere Einzahlung + Bonus – prüfe immer, welches gilt.'},
       {h: '2. Maximaleinsatz', p: 'Während der Umsatzbedingungen begrenzen die meisten Casinos deinen Einsatz – zum Beispiel auf 5 € pro Spin. Wer ihn überschreitet, und sei es nur einmal, riskiert den Verfall von Bonus und Gewinnen.'},

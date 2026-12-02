@@ -6,7 +6,7 @@ const pt: Dict = {
     homeDesc: 'As 3 ofertas de cassino dos streamers do Big Win Daily: Rainbet código NIVORANET, Celsius até € 2.000 + 250 FS, Betportal até € 1.000 + 250 FS.',
     reviewTitle: 'Bônus {name} e Análise {year} – {headline} | Big Win Daily',
     reviewDesc: '{name}: {headline}. Todas as condições explicadas em linguagem simples – como resgatar, regras de rollover, o que jogar. Verificado em {date}.',
-    guideTitle: 'Rollover em Bônus de Cassino Explicado (com exemplos) | Big Win Daily',
+    guideTitle: 'O que é rollover em bônus de cassino? Com exemplos | Big Win Daily',
     guideDesc: 'O que realmente significam rollover, aposta máxima, limite de ganhos e valor das rodadas grátis – explicado em cinco minutos, com exemplos, antes de resgatar qualquer bônus de cassino.',
     aboutTitle: 'Sobre o Big Win Daily – quem somos e como escolhemos ofertas',
     aboutDesc: 'O Big Win Daily é feito por streamers de cassino. Veja como escolhemos as ofertas, como ganhamos dinheiro e o que nunca faremos.',
@@ -206,8 +206,8 @@ const pt: Dict = {
     crumbs: 'Comparações',
   },
   guide: {
-    h1: 'Bônus de cassino explicados em cinco minutos',
-    intro: 'Os bônus parecem simples no banner. O valor real está em quatro regras. Aprenda uma vez e nunca mais será pego de surpresa.',
+    h1: 'O que é rollover em bônus de cassino?',
+    intro: 'Rollover é quanto você precisa apostar antes de poder sacar o dinheiro do bônus: um bônus de € 100 com rollover de 35× significa € 3.500 em apostas. Abaixo estão as quatro regras que decidem o valor real de um bônus, com exemplos.',
     sections: [
       {h: '1. Rollover: a regra que mais importa', p: 'O rollover (ou requisito de apostas) é quanto você precisa apostar antes de poder sacar o dinheiro do bônus. Exemplo: um bônus de € 100 com rollover de 35× significa € 3.500 em apostas. Algumas ofertas contam só o bônus, outras o depósito + bônus – confira sempre qual é o caso.'},
       {h: '2. Aposta máxima', p: 'Durante o rollover, a maioria dos cassinos limita sua aposta – por exemplo, € 5 por giro. Ultrapassar esse valor, mesmo uma única vez, pode anular o bônus e os ganhos.'},
