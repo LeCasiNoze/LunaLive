@@ -5,6 +5,7 @@ import OfferCard from './OfferCard.astro';
 import {t, href, fmt, fmtDate, type Lang} from '../i18n';
 import {ui} from '../i18n/ui';
 import {ranked, PAIRS, byId, CHECKED, YOUTUBE, TELEGRAM} from '../data/casinos';
+import {SLOTS} from '../data/slots';
 import {winsPages, top, multi, money, streamerName, platformName, dayLabel} from '../data/wins';
 interface Props {lang: Lang}
 const {lang} = Astro.props;
@@ -84,6 +85,14 @@ const jsonld = [
     <div class="sec-h"><h2>{d.vs.crumbs}</h2></div>
     <ul class="links">{PAIRS.map(([a, b]) => <li><a href={href(lang, `vs/${a}-vs-${b}/`)}>{byId(a).name} vs {byId(b).name}</a><span>{d.vs.table}</span></li>)}</ul>
   </section>
+
+  {/* Expérience SEO E8 : accueil anglais seul ; les pages slots des autres langues servent de témoins. */}
+  {lang === 'en' && (
+    <section class="sec">
+      <div class="sec-h"><h2>Slot guides: max win, RTP and bonus buys</h2><a href={href(lang, 'slots/')}>All slots →</a></div>
+      <ul class="links">{SLOTS.map(s => <li><a href={href(lang, `slots/${s.id}/`)}>{s.name}</a><span>{s.provider} · max win {s.maxWin.toLocaleString('en-US')}x</span></li>)}</ul>
+    </section>
+  )}
 
   <section class="sec">
     <div class="sec-h"><h2>{d.steps.title}</h2></div>
