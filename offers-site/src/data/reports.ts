@@ -5,7 +5,7 @@ import games from './games.json';
 // Rapport mensuel /reports/AAAA-MM/ : top 20 du mois (clips publiés, horodatés), jeux à 1 000x et plus, éditeurs.
 // Sources : feed.json (clips publiés) et games.json (gains vérifiés par jeu), tous deux exports de la production.
 // PUBLIC : mois publiés (indexés, au sitemap). Les autres sont construits en noindex pour relecture.
-export const PUBLIC: string[] = [];
+export const PUBLIC: string[] = ['2026-11'];
 // Gains écartés à la relecture, par motif : rejected_by_month de games.json (classement par mots-clés côté production).
 const REJ = ((games as {rejected_by_month?: Record<string, Record<string, number>>}).rejected_by_month) ?? {};
 const REASON: Record<string, string> = {
