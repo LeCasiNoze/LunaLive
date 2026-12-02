@@ -124,7 +124,7 @@ const es: Dict = {
     },
     betportal: {
       seoTitle: 'Bono Betportal 2026 – hasta 1.000 € + 250 giros gratis',
-      seoDesc: 'Bono Betportal: hasta 1.000 € + 250 giros gratis en 3 depósitos. Tramos de giros, apuesta máx. 5 €, 14 días, límite 5×: reglas con ejemplo.',
+      seoDesc: 'Betportal: hasta 1.000 € + 250 giros gratis en 3 depósitos. Antes de depositar, consulta la apuesta máx. de 5 €, los 14 días y el límite 5× con un ejemplo. 18+.',
       h1: 'Bono Betportal: hasta 1.000 € + 250 giros gratis',
       tagline: 'Casino cripto · tragaperras, casino en vivo y apuestas deportivas',
       headline: 'Hasta 1.000 € + 250 giros gratis',
@@ -159,7 +159,7 @@ const es: Dict = {
     },
     celsius: {
       seoTitle: 'Celsius Casino opiniones 2026 – hasta 2.000 € + 250 giros gratis',
-      seoDesc: 'Paquete de bienvenida de Celsius: hasta 2.000 € + 250 giros gratis en tus 4 primeros depósitos (550 % en total). Requisitos de apuesta, apuesta máxima, depósito mínimo y cómo reclamarlo.',
+      seoDesc: 'Celsius Casino: hasta 2.000 € + 250 giros gratis en 4 depósitos. Antes de registrarte, consulta el rollover x40, la apuesta máx. de 5 € y el depósito mínimo. 18+.',
       h1: 'Bono Celsius Casino: hasta 2.000 € + 250 giros gratis',
       tagline: 'Un catálogo enorme, Bonus Battles y apuestas deportivas',
       headline: 'Hasta 2.000 € + 250 giros gratis',

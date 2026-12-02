@@ -124,7 +124,7 @@ const it: Dict = {
     },
     betportal: {
       seoTitle: 'Bonus Betportal 2026 – fino a 1.000 € + 250 giri gratis',
-      seoDesc: 'Bonus di benvenuto Betportal: fino a 1.000 € + 250 giri gratis su 3 depositi. Fasce di giri gratis, puntata max 5 €, 14 giorni, limite 5×: regole con esempio.',
+      seoDesc: 'Betportal: fino a 1.000 € + 250 giri gratis su 3 depositi. Prima di depositare, scopri puntata max 5 €, 14 giorni e limite 5× con un esempio. 18+.',
       h1: 'Bonus Betportal: fino a 1.000 € + 250 giri gratis',
       tagline: 'Casinò crypto · slot, live e scommesse sportive',
       headline: 'Fino a 1.000 € + 250 giri gratis',
@@ -159,7 +159,7 @@ const it: Dict = {
     },
     celsius: {
       seoTitle: 'Celsius Casinò recensione 2026 – fino a 2.000 € + 250 giri gratis',
-      seoDesc: 'Pacchetto di benvenuto Celsius: fino a 2.000 € + 250 giri gratis sui primi 4 depositi (550% in totale). Requisiti di puntata, puntata massima, deposito minimo e come richiederlo.',
+      seoDesc: 'Celsius Casinò: fino a 2.000 € + 250 giri gratis su 4 depositi. Prima di registrarti, scopri requisiti x40, puntata max 5 € e deposito minimo. 18+.',
       h1: 'Bonus Celsius Casinò: fino a 2.000 € + 250 giri gratis',
       tagline: 'Una lobby enorme, Bonus Battles e un sito di scommesse sportive',
       headline: 'Fino a 2.000 € + 250 giri gratis',
