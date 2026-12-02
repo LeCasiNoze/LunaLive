@@ -19,6 +19,10 @@ const ShopPage = React.lazy(() => import("./pages/ShopPage").then((m) => ({ defa
 const HuntPage = React.lazy(() => import("./pages/HuntPage"));
 const EventPage = React.lazy(() => import("./pages/EventPage"));
 const BelvaTournamentPage = React.lazy(() => import("./pages/BelvaTournamentPage"));
+const TierListHubPage = React.lazy(() => import("./pages/tierlist/TierListHubPage"));
+const TierListEditorPage = React.lazy(() => import("./pages/tierlist/TierListEditorPage"));
+const TierListViewPage = React.lazy(() => import("./pages/tierlist/TierListViewPage"));
+const TierListRankingPage = React.lazy(() => import("./pages/tierlist/TierListRankingPage"));
 const ParticipatePage = React.lazy(() => import("./pages/ParticipatePage"));
 const BecomeStreamerPage = React.lazy(() => import("./pages/BecomeStreamerPage"));
 // Page utilitaire de consultation des skins d'event (non listée)
@@ -396,6 +400,11 @@ function AppInner() {
             }
           />
           <Route path="/belva/tournoi" element={<BelvaTournamentPage />} />
+          <Route path="/tier-list" element={<TierListHubPage />} />
+          <Route path="/tier-list/creer" element={<TierListEditorPage />} />
+          <Route path="/tier-list/classement" element={<TierListRankingPage />} />
+          <Route path="/tier-list/:slug" element={<TierListViewPage />} />
+          <Route path="/tier-list/:slug/modifier" element={<TierListEditorPage />} />
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/:type" element={<EventPage />} />
           <Route path="/skins-events" element={<EventSkinsPreviewPage />} />

@@ -46,7 +46,7 @@ async function main() {
   const urls = new Set();
 
   // pages publiques SEO utiles
-  ["/", "/browse", "/casinos", "/shop", "/hunt", "/event"].forEach((p) => {
+  ["/", "/browse", "/casinos", "/shop", "/hunt", "/event", "/tier-list", "/tier-list/classement"].forEach((p) => {
     urls.add(new URL(p, SITE).toString());
   });
 

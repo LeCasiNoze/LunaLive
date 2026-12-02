@@ -116,6 +116,33 @@ const staticRouteMetadata = {
       ]
     }
   },
+  '/tier-list': {
+    title: 'Tier list de slots — classe tes machines à sous | LunaLive',
+    description: 'Crée ta tier list de slots (Big Bass, Gates of Olympus, Le Bandit, providers…), exporte-la en image et compare-la au verdict de la communauté LunaLive.',
+    canonical: `${SITE_URL}/tier-list`,
+    content: {
+      h1: 'Tier list de slots',
+      paragraph: 'Classe les machines à sous de S à F : la saga Big Bass, les Gates of, la famille « Le » de Hacksaw, Starlight, The Dog House, les westerns Wanted, les vampires ou les providers eux-mêmes. Chaque thème charge les jaquettes du catalogue, tu ranges par glisser-déposer, tu exportes ton classement en image et tu le publies pour que la communauté le like et le commente.',
+      links: [
+        { href: '/tier-list/classement', text: '🏆 Le classement de la communauté' },
+        { href: '/hunt', text: '🧿 Challenges Hunt' },
+        { href: '/casinos', text: '🎰 Voir les casinos' }
+      ]
+    }
+  },
+  '/tier-list/classement': {
+    title: 'Classement des slots par la communauté | LunaLive',
+    description: 'Le verdict de la communauté LunaLive : les slots et les providers les mieux classés dans toutes les tier lists publiques, et le top 5 de chaque provider.',
+    canonical: `${SITE_URL}/tier-list/classement`,
+    content: {
+      h1: 'Le classement des slots de la communauté',
+      paragraph: 'Ce classement agrège toutes les tier lists publiques créées sur LunaLive. Une slot placée en premier dans la rangée du haut vaut 100 points, la dernière de la rangée du bas tend vers 0, et on fait la moyenne sur toutes les listes. Il existe un classement global des slots, un classement des providers et un classement par thème.',
+      links: [
+        { href: '/tier-list', text: '📋 Créer ma tier list' },
+        { href: '/hunt', text: '🧿 Challenges Hunt' }
+      ]
+    }
+  },
   '/a-propos': {
     title: 'À propos de LunaLive — Plateforme streaming casino française',
     description: 'LunaLive est une plateforme française indépendante de streaming casino : streamers en live, évaluations transparentes de casinos, communauté et événements exclusifs.',
@@ -504,6 +531,7 @@ async function buildStaticRoutes() {
     
     const filename = `${route.replace(/^\//, '')}.html`;
     const routePath = path.join(distDir, filename);
+    fs.mkdirSync(path.dirname(routePath), { recursive: true });
     fs.writeFileSync(routePath, routeHTML, 'utf8');
     console.log(`Generated ${filename} with route-specific metadata and content`);
   }

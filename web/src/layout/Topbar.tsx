@@ -636,6 +636,9 @@ export function Topbar({
             <NavLink to="/hunt" className={linkClass}>
               Hunt
             </NavLink>
+            <NavLink to="/tier-list" className={linkClass}>
+              Tier list
+            </NavLink>
             <NavLink to="/shop" className={linkClass}>
               Shop
             </NavLink>
