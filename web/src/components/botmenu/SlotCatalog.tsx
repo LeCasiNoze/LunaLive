@@ -22,6 +22,7 @@ const SORTS: { id: Sort; label: string }[] = [
 
 export function SlotCatalog({
   slug,
+  token,
   open,
   minimized,
   onClose,
@@ -30,6 +31,8 @@ export function SlotCatalog({
   onCall,
 }: {
   slug: string;
+  /** les routes /slots exigent une session LunaLive */
+  token: string | null;
   open: boolean;
   minimized: boolean;
   onClose: () => void;
@@ -50,15 +53,15 @@ export function SlotCatalog({
 
   React.useEffect(() => {
     if (!open || providers.length) return;
-    fetch(`${apiBase()}/slots/providers`).then((r) => r.json()).then((j) => setProviders(Array.isArray(j?.providers) ? j.providers : [])).catch(() => {});
-  }, [open, providers.length]);
+    fetch(`${apiBase()}/slots/providers`, { headers: token ? { Authorization: `Bearer ${token}` } : undefined }).then((r) => r.json()).then((j) => setProviders(Array.isArray(j?.providers) ? j.providers : [])).catch(() => {});
+  }, [open, providers.length, token]);
 
   const load = React.useCallback(async (offset: number) => {
     const id = ++request.current;
     setLoading(true);
     try {
       const params = new URLSearchParams({ q: q.trim(), provider, sort, seed, slug, offset: String(offset), limit: "36" });
-      const r = await fetch(`${apiBase()}/slots/catalog?${params}`);
+      const r = await fetch(`${apiBase()}/slots/catalog?${params}`, { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
       const j = await r.json();
       if (id !== request.current) return;
       const next: Slot[] = Array.isArray(j?.items) ? j.items : [];
@@ -69,7 +72,7 @@ export function SlotCatalog({
     } finally {
       if (id === request.current) setLoading(false);
     }
-  }, [q, provider, sort, seed, slug]);
+  }, [q, provider, sort, seed, slug, token]);
 
   // recherche tapée : petite attente avant d'interroger l'API
   React.useEffect(() => {

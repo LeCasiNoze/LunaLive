@@ -395,6 +395,7 @@ export function CallTab({
           </div>
           <SlotCatalog
             slug={slug}
+            token={token}
             open={catalogOpen}
             minimized={catalogMin}
             onClose={() => { setCatalogOpen(false); setCatalogMin(false); }}
