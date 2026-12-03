@@ -80,7 +80,7 @@ export async function upsertSlots(
 
   for (const [nameKey, v] of dedup.entries()) {
     values.push(v.name, nameKey, v.providerRaw, v.providerNorm, v.imageUrl, v.rainbetSlug);
-    chunks.push(`(${i++}, ${i++}, ${i++}, ${i++}, ${i++}, ${i++}, ${seen})`);
+    chunks.push(`($${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++}, ${seen})`);
   }
 
   const { rows } = await pool.query(
