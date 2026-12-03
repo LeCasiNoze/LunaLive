@@ -380,11 +380,11 @@ export async function runSlotsUpdate(
 
             const prev = uniq.get(k);
             if (!prev) {
-              uniq.set(k, { name: nm, provider: r.provider, imageUrl: r.imageUrl ?? null });
+              uniq.set(k, { name: nm, provider: r.provider, imageUrl: r.imageUrl ?? null, rainbetSlug: r.rainbetSlug ?? null });
             } else {
               const nextImg = r.imageUrl ? String(r.imageUrl) : null;
               const prevImg = prev.imageUrl ? String(prev.imageUrl) : null;
-              uniq.set(k, { name: nm, provider: r.provider, imageUrl: prevImg || nextImg || null });
+              uniq.set(k, { name: nm, provider: r.provider, imageUrl: prevImg || nextImg || null, rainbetSlug: prev.rainbetSlug || r.rainbetSlug || null });
             }
           }
 

@@ -12,7 +12,9 @@ L’onglet est verrouillé lors de l’activation : changer de casino nécessite
 Sur Shuffle, après la sélection de la slot, l’extension choisit ARS, confirme « Jeu réel » puis agrandit le jeu avec le contrôle Shuffle. Elle reprend cette préparation après un chargement complet de page. Une devise différente, un contrôle ambigu ou une préparation non confirmée coupe l’option. Le navigateur reste en mode normal (aucun F11).
 Cette extension ne lance aucun spin, achat ou autoplay, ne règle pas la mise et n’interagit pas avec les iframes de jeu.
 Les contrôles ne sont disponibles qu’au compte propriétaire LeCasiNoze sur sa chaîne, dans les paramètres du Hunt, et seulement pendant le farm. Aucun déplacement à la réception d’un call ou au chargement initial.
-La détection correspond aux domaines Shuffle et Celsius, y compris celsiuscasino.co. LunaLive et le casino doivent être ouverts dans le même profil de navigateur.
+Sur Rainbet, l’extension ouvre directement la page du jeu (`rainbet.com/casino/slots/<slug>`, slug fourni par le catalogue LunaLive) ; sans slug connu, elle passe par la recherche du site.
+
+La détection correspond aux domaines Rainbet, Shuffle et Celsius, y compris celsiuscasino.co. LunaLive et le casino doivent être ouverts dans le même profil de navigateur.
 
 ## Validation et limites
 Depuis les sources : npm ci dans extension/hunt-slot-switcher, démarrer le frontend de test sur 127.0.0.1:4397, puis npm test dans ce dossier. Installer Chrome et renseigner CHROME_PATH si son chemin diffère du chemin Windows standard. Le ZIP navigateur ne contient pas les dépendances de test.

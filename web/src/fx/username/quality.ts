@@ -24,13 +24,21 @@ export function prefersReducedMotion(): boolean {
   }
 }
 
+// Testé une seule fois puis libéré : un contexte WebGL créé par aperçu (grille
+// de skins) dépasse la limite du navigateur, qui supprime alors le plus ancien
+// — celui du renderer partagé — et tous les pseudos animés deviennent vides.
+let webglSupport: boolean | null = null;
 export function hasWebGL(): boolean {
+  if (webglSupport !== null) return webglSupport;
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    webglSupport = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    webglSupport = false;
   }
+  return webglSupport;
 }
 
 /** Plafonds par niveau (particules simultanées par instance, dpr).

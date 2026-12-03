@@ -23,6 +23,8 @@ type RainbetGame = {
   type?: string;
   custom_banner?: string | null;
   icon?: string | null;
+  /** slug de la page jeu : https://rainbet.com/casino/slots/<url> */
+  url?: string | null;
 };
 
 function sleep(ms: number) {
@@ -120,7 +122,8 @@ export async function fetchRainbetSlots(): Promise<SlotRow[]> {
       if (g?.type !== "slots") continue;
       const name = normText(g.name);
       if (!name) continue;
-      out.push({ name, provider: normText(g.producer) || null, imageUrl: rainbetImage(g) });
+      const slug = /^[a-z0-9-]{1,160}$/.test(String(g.url || "")) ? String(g.url) : null;
+      out.push({ name, provider: normText(g.producer) || null, imageUrl: rainbetImage(g), rainbetSlug: slug });
     }
 
     cursor = j?.next_cursor ? String(j.next_cursor) : null;

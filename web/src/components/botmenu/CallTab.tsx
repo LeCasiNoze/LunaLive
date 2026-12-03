@@ -1,6 +1,7 @@
 // web/src/components/botmenu/CallTab.tsx
 import * as React from "react";
 import { SlotThumb } from "./SlotThumb";
+import { SlotCatalog } from "./SlotCatalog";
 
 function apiBase() {
   return (import.meta as any).env?.VITE_API_BASE || "https://lunalive-api.onrender.com";
@@ -10,6 +11,7 @@ type SlotItem = { name: string; provider: string | null; imageUrl?: string | nul
 
 type CallItem = {
   id: string;
+  userId?: number;
   slotName: string;
   provider: string | null;
   username: string;
@@ -29,6 +31,7 @@ export function CallTab({
   token,
   slug,
   canMod,
+  myUserId = 0,
   onClose,
   onRequireLogin,
   sendBang,
@@ -36,6 +39,8 @@ export function CallTab({
   token: string | null;
   slug: string;
   canMod: boolean;
+  /** id LunaLive du viewer : il peut retirer ses propres calls */
+  myUserId?: number;
   onClose: () => void;
   onRequireLogin: () => void;
   sendBang: (text: string) => void;
@@ -80,6 +85,9 @@ export function CallTab({
 
   const pcallOnCooldown = pcallNextAtMs > 0 && nowMs < pcallNextAtMs;
   const pcallLeftMin = pcallOnCooldown ? msToMinLeft(pcallNextAtMs - nowMs) : 0;
+
+  const [catalogOpen, setCatalogOpen] = React.useState(false);
+  const [catalogMin, setCatalogMin] = React.useState(false);
 
   function afterSend() {
     setQ("");
@@ -130,7 +138,7 @@ export function CallTab({
     setLoading(true);
     try {
       // ✅ FIX 401: on envoie le Bearer token (l'API exige l'auth ici)
-      const r = await fetch(`${apiBase()}/slots/search?q=${encodeURIComponent(s)}&limit=10`, {
+      const r = await fetch(`${apiBase()}/slots/search?q=${encodeURIComponent(s)}&limit=10&slug=${encodeURIComponent(slug)}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       const j = await r.json();
@@ -199,7 +207,6 @@ export function CallTab({
 
   async function doDelete(id: string) {
     if (!token) return onRequireLogin();
-    if (!canMod) return;
 
     const r = await fetch(`${apiBase()}/calls/${encodeURIComponent(slug)}/item/${encodeURIComponent(id)}`, {
       method: "DELETE",
@@ -342,12 +349,14 @@ export function CallTab({
           {/* ===== CALL (suggestions) ===== */}
           <div style={{ fontWeight: 900, opacity: 0.9, marginBottom: 8 }}>Choisis une machine :</div>
 
+          <div style={{ display: "flex", gap: 8 }}>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tape le nom…"
             style={{
-              width: "100%",
+              flex: 1,
+              minWidth: 0,
               padding: "12px 12px",
               borderRadius: 14,
               outline: "none",
@@ -363,6 +372,40 @@ export function CallTab({
                 sendBang(`!call ${text}`);
                 afterSend();
               }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => { setCatalogOpen(true); setCatalogMin(false); }}
+            aria-label="Ouvrir le catalogue des machines"
+            style={{
+              flex: "0 0 auto",
+              padding: "0 12px",
+              borderRadius: 14,
+              border: "1px solid rgba(167,139,250,0.45)",
+              background: "rgba(139,92,246,0.18)",
+              color: "white",
+              fontWeight: 900,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            🎰 Catalogue
+          </button>
+          </div>
+          <SlotCatalog
+            slug={slug}
+            open={catalogOpen}
+            minimized={catalogMin}
+            onClose={() => { setCatalogOpen(false); setCatalogMin(false); }}
+            onMinimize={() => setCatalogMin(true)}
+            onRestore={() => setCatalogMin(false)}
+            onCall={(name) => {
+              sendBang(`!call ${name}`);
+              afterSend();
+              setCatalogOpen(false);
+              setCatalogMin(false);
+              toast("success", "Call envoyé", name);
             }}
           />
 
@@ -617,7 +660,7 @@ export function CallTab({
                   </div>
                 </div>
 
-                {canMod ? (
+                {canMod || (myUserId > 0 && Number(c.userId) === myUserId) ? (
                   <button
                     type="button"
                     onClick={() => doDelete(c.id)}

@@ -7,6 +7,7 @@ export type SlotRow = {
   name: string;
   provider: string | null;
   imageUrl?: string | null;
+  rainbetSlug?: string | null;
 };
 
 export type InsertedSlotRow = {
@@ -51,7 +52,7 @@ export async function upsertSlots(
   // "ON CONFLICT DO UPDATE command cannot affect row a second time"
   const dedup = new Map<
     string,
-    { name: string; providerRaw: string | null; providerNorm: string | null; imageUrl: string | null }
+    { name: string; providerRaw: string | null; providerNorm: string | null; imageUrl: string | null; rainbetSlug: string | null }
   >();
 
   for (const it of items) {
@@ -67,7 +68,7 @@ export async function upsertSlots(
     const imageUrl = it.imageUrl ? String(it.imageUrl).trim() : null;
 
     // la dernière valeur gagne (ça permet de “mettre à jour” une image plus tard)
-    dedup.set(nameKey, { name, providerRaw, providerNorm, imageUrl });
+    dedup.set(nameKey, { name, providerRaw, providerNorm, imageUrl, rainbetSlug: it.rainbetSlug ?? null });
   }
 
   if (!dedup.size) return [];
@@ -78,14 +79,14 @@ export async function upsertSlots(
   let i = 1;
 
   for (const [nameKey, v] of dedup.entries()) {
-    values.push(v.name, nameKey, v.providerRaw, v.providerNorm, v.imageUrl);
-    chunks.push(`($${i++}, $${i++}, $${i++}, $${i++}, $${i++}, ${seen})`);
+    values.push(v.name, nameKey, v.providerRaw, v.providerNorm, v.imageUrl, v.rainbetSlug);
+    chunks.push(`(${i++}, ${i++}, ${i++}, ${i++}, ${i++}, ${i++}, ${seen})`);
   }
 
   const { rows } = await pool.query(
     `
     WITH upserted AS (
-      INSERT INTO slots_catalog (name, name_key, provider, provider_norm, image_url, rainbet_seen_at)
+      INSERT INTO slots_catalog (name, name_key, provider, provider_norm, image_url, rainbet_slug, rainbet_seen_at)
       VALUES ${chunks.join(",")}
       ON CONFLICT (name_key) DO UPDATE
         SET name = EXCLUDED.name,
@@ -93,6 +94,7 @@ export async function upsertSlots(
             provider_norm = EXCLUDED.provider_norm,
             -- ✅ si EXCLUDED.image_url est non-null, on met à jour même si la row existait déjà
             image_url = COALESCE(EXCLUDED.image_url, slots_catalog.image_url),
+            rainbet_slug = COALESCE(EXCLUDED.rainbet_slug, slots_catalog.rainbet_slug),
             rainbet_seen_at = COALESCE(EXCLUDED.rainbet_seen_at, slots_catalog.rainbet_seen_at),
             updated_at = NOW()
       RETURNING
@@ -143,7 +145,9 @@ function scoreCandidate(qKey: string, qToks: string[], nameKey: string) {
   return hit * 60 - lenPenalty;
 }
 
-export async function searchSlots(pool: Pool, qRaw: string, limit: number) {
+export async function searchSlots(pool: Pool, qRaw: string, limit: number, opts: { excludeStreamerId?: number | null } = {}) {
+  // machines déjà dans la file/le hunt de la chaîne : jamais proposées au call
+  const exclude = opts.excludeStreamerId ?? null;
   const q = normText(qRaw);
   const qKey = keyText(q);
   if (!qKey) return [];
@@ -160,10 +164,11 @@ export async function searchSlots(pool: Pool, qRaw: string, limit: number) {
     FROM slots_catalog
     WHERE name_key ILIKE $1
       AND ($2::boolean = FALSE OR rainbet_seen_at IS NOT NULL)
+      AND ($3::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM calls_queue q WHERE q.streamer_id=$3 AND q.slot_key=slots_catalog.name_key))
     ORDER BY updated_at DESC
     LIMIT 80
     `,
-    [like, onlyRainbet]
+    [like, onlyRainbet, exclude]
   );
 
   const qToks = tokenize(qKey);
@@ -193,10 +198,11 @@ export async function searchSlots(pool: Pool, qRaw: string, limit: number) {
         FROM slots_catalog
         WHERE word_similarity($1, name_key) > 0.15
           AND ($3::boolean = FALSE OR rainbet_seen_at IS NOT NULL)
+          AND ($4::bigint IS NULL OR NOT EXISTS (SELECT 1 FROM calls_queue q WHERE q.streamer_id=$4 AND q.slot_key=slots_catalog.name_key))
         ORDER BY sim DESC
         LIMIT $2
         `,
-        [qKey, limit, onlyRainbet]
+        [qKey, limit, onlyRainbet, exclude]
       );
       if (tr.rows.length) {
         scored = tr.rows.map((row: any) => ({

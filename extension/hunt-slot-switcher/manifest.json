@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
   "name": "LunaLive — Slots suivantes",
-  "version": "0.2.0",
-  "description": "Slot suivante du hunt sur Shuffle ou Celsius. Sur Shuffle : ARS et agrandissement du jeu, sans spin.",
+  "version": "0.3.0",
+  "description": "Slot suivante du hunt sur Rainbet, Shuffle ou Celsius. Sur Rainbet : page du jeu ouverte directement. Sans spin.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
+    "https://rainbet.com/*",
+    "https://*.rainbet.com/*",
     "https://shuffle.com/*",
     "https://*.shuffle.com/*",
     "https://celsiuscasino.com/*",
@@ -37,6 +39,8 @@
     },
     {
       "matches": [
+        "https://rainbet.com/*",
+        "https://*.rainbet.com/*",
         "https://shuffle.com/*",
         "https://*.shuffle.com/*",
         "https://celsiuscasino.com/*",

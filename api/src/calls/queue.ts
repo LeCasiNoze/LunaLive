@@ -587,7 +587,7 @@ export async function removeLatestRumbleCall(
          FROM calls_queue
         WHERE streamer_id=$1
           AND (rumble_user_id=$2 OR (rumble_user_id IS NULL AND user_id=0 AND lower(username)=lower($3)))
-          AND bet IS NULL AND pay IS NULL AND COALESCE(is_bonus,FALSE)=FALSE
+          AND (bet IS NULL OR bet<=0) AND pay IS NULL AND COALESCE(is_bonus,FALSE)=FALSE
         ORDER BY created_at DESC, id DESC
         LIMIT 1 FOR UPDATE`,
       [streamerId, userId, username],

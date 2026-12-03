@@ -1,7 +1,17 @@
 import type {Pool} from 'pg';
 import {normalizeProvider,providerAliases} from './provider_aliases.js';
 import {excludedSlotName} from './excluded-slot.js';
-export const RANDOM_HUNT_PROVIDERS=['Pragmatic Play','Hacksaw Gaming','Nolimit City','AvatarUX','BGaming','Elk'];
+// Noms des providers tels que Rainbet (source du catalogue) les publie ; les gros catalogues peu joués
+// en stream (Spinomenal, Wazdan, Novomatic, Belatra, Platipus…) restent exclus.
+export const RANDOM_HUNT_PROVIDERS=['Pragmatic Play','Hacksaw Gaming','Nolimit City','Relax Gaming','AvatarUX','BGaming',
+ 'Big Time Gaming','Thunderkick','Peter & Sons','Print Studios','Massive Studios','Uppercut Gaming','Meta Gaming',
+ 'Black Coffee Studios','Valkyrie','Paperclip Gaming','Fantasma','Shady Lady','Knucklehead','Wicked Games','Clawbuster',
+ 'Degen Studios','Kitsune','Big Daddy Gaming','Crimson Clover','Delulu','Toucan Royale','Happy Duck','Phantom Interactive',
+ 'Jinx Gaming','Donut Gaming','Xposed Studios','Butter','Lucky Labs','Spinify','Aceroll','Trifecta','Sneaky Slots',
+ 'Hold Your Hat','Foxhound','Chaos Clinic','Elevation','Static','Goodtimes Studios','Creative City','Coreffect Interactive',
+ 'Aloha Gaming','NowNow','True Labs','SlotMill','Popiplay','Yggdrasil','Quickspin','Red Tiger','NetEnt','Playnetic',
+ 'EXCO','Zerplaay Games','Endorphina','pgsoft','Habanero','Betsoft','Mascot Gaming','Void Studios','Bad Decision Gaming',
+ 'Freaky Lab','Blueprint','Due Slots','Boohoo Studios','Happy Pills','Junkie Studios','Ubogu Studios','One Tick Gaming'];
 export function randomHuntProvider(raw:string):string|null{
  const p=String(normalizeProvider(raw.trim().toLowerCase()==='elk studios'?'elk':raw)||'').toLowerCase();
  return RANDOM_HUNT_PROVIDERS.find(x=>x.toLowerCase()===p)??null;
@@ -31,8 +41,8 @@ export async function generateHuntCalls(pool:Pool,sid:number,slug:string,count:n
   const bannedProviders=new Set(bans.filter(x=>x.kind==='provider').map(x=>String(randomHuntProvider(x.ban_key)||normalizeProvider(x.ban_key)||'').toLowerCase()));
   const policy=(await c.query('SELECT mode FROM calls_provider_policy WHERE streamer_id=$1',[sid])).rows[0];
   const allowed=new Set((await c.query('SELECT provider_norm FROM calls_allowed_providers WHERE streamer_id=$1',[sid])).rows.map(x=>String(randomHuntProvider(x.provider_norm)||normalizeProvider(x.provider_norm)||'').toLowerCase()));
-  const aliases=[...new Set([...RANDOM_HUNT_PROVIDERS.flatMap(providerAliases),'elk studios'])];
-  const candidates=(await c.query(`SELECT name,name_key,provider FROM slots_catalog s
+  const aliases=[...new Set(RANDOM_HUNT_PROVIDERS.flatMap(providerAliases))];
+  const pool_=(await c.query(`SELECT name,name_key,provider FROM slots_catalog s
    WHERE lower(trim(s.provider))=ANY($2::text[])
    AND (s.rainbet_seen_at IS NOT NULL OR NOT EXISTS(SELECT 1 FROM slots_catalog WHERE rainbet_seen_at IS NOT NULL))
    AND NOT EXISTS
@@ -42,7 +52,15 @@ export async function generateHuntCalls(pool:Pool,sid:number,slug:string,count:n
     return provider&&!bannedSlots.has(x.name_key)&&!bannedProviders.has(provider)
      &&(policy?.mode!=='allow_only'||allowed.has(provider))
      &&(slug.toLowerCase()!=='lecasinoze'||!excludedSlotName(x.name));
-   }).slice(0,count);
+   });
+  // Tirage d'abord par provider : sinon les gros catalogues (Pragmatic ~650 jeux) écrasent les petits studios.
+  const byProvider=new Map<string,typeof pool_>();
+  for(const x of pool_){const k=String(randomHuntProvider(x.provider)).toLowerCase();byProvider.set(k,[...(byProvider.get(k)??[]),x]);}
+  const candidates:typeof pool_=[];
+  while(candidates.length<count&&byProvider.size){
+   const keys=[...byProvider.keys()],k=keys[Math.floor(Math.random()*keys.length)]!,list=byProvider.get(k)!;
+   candidates.push(list.shift()!);if(!list.length)byProvider.delete(k);
+  }
   if(!candidates.length)throw Error('no_eligible_slots');
   let pos=Number((await c.query('SELECT COALESCE(MAX(pos),0) AS pos FROM calls_queue WHERE streamer_id=$1',[sid])).rows[0].pos);
   for(const slot of candidates)await c.query(`INSERT INTO calls_queue

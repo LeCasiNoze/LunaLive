@@ -94,8 +94,8 @@ export function registrationCard(t:{title:string;status:string;buy_cents:number}
     :t.status==='closed'?'🔒 **Inscriptions fermées** · bonne chance à tous !':'🏁 **Tournoi terminé** · résultats ci-dessous';
   const line=(e:Entry,i:number)=>`**${e.place?(e.place===1?'🥇':e.place===2?'🥈':e.place===3?'🥉':`${e.place}ᵉ`):`${i+1} ·`} ${e.slot_name}** · ${e.bonus_label}\n-# ${e.multiplier?`${Number(e.multiplier)}x · mise ${eur(e.bet_cents!)} · `:''}<@${e.discord_id}>`;
   // 10 lignes illustrées (40 composants max par message), puis une liste texte plafonnée.
-  // Pendant les inscriptions, les étapes prennent de la place : 6 lignes illustrées au lieu de 10.
-  const R=t.status==='open'?6:10;
+  // Pendant les inscriptions, les étapes prennent de la place : 5 lignes illustrées au lieu de 10.
+  const R=t.status==='open'?5:10;
   const rich=entries.slice(0,R),rest=entries.slice(R,30),more=entries.length-30;
   return {flags:MessageFlags.IsComponentsV2 as const,allowedMentions:{parse:[] as never[]},components:[{type:17,accent_color:ACCENT,components:[
     T(`# ⚔️ ${t.title}`),T(`${head}\nPrix d’achat : **${eur(t.buy_cents)} par bonus** · une machine par joueur · jamais deux fois la même machine`),
@@ -103,7 +103,8 @@ export function registrationCard(t:{title:string;status:string;buy_cents:number}
     ...(t.status==='open'?[
       ...L.step('1 · Relie ton compte Rumble','C’est ton pseudo Rumble qui s’affiche dans le bracket. 30 secondes, une seule fois.',[L.btn('Lier mon Rumble','🔗',1,LINK_BUTTON)]),
       L.GAP,
-      ...L.step('2 · Inscris-toi','Donne ta machine, puis choisis ton bonus.',[L.btn('S’inscrire','✍️',3,`${P}join`)]),
+      ...L.step('2 · Inscris-toi','Donne ta machine, puis choisis ton bonus. Déjà inscrit ? Tu peux modifier ou retirer ton call.',
+        [L.btn('S’inscrire','✍️',3,`${P}join`),L.btn('Modifier mon call','✏️',2,`${P}edit`),L.btn('Supprimer mon call','🗑️',4,`${P}del`)]),
       L.LINE,T('### 📋 Les inscrits')]:[]),
     ...(entries.length?rich.map((e,i)=>e.image_url?{type:9,components:[T(line(e,i))],accessory:{type:11,media:{url:e.image_url},description:e.slot_name}}:T(line(e,i)))
       :[T('Aucun inscrit pour l’instant : sois le premier !')]),
@@ -213,13 +214,25 @@ export async function handleBelvaTournament(i:Interaction,pool?:Pool):Promise<bo
   }
   if(!await isApproved(pool,'tournament')){if(i.isRepliable())await i.reply({ephemeral:true,content:'Le tournoi arrive très bientôt ⚔️'});return true;}
   if(i.isChatInputCommand()&&i.commandName==='tournoi-staff')return staff(i,pool);
-  if(i.isButton()&&id===`${P}join`){
+  if(i.isButton()&&(id===`${P}join`||id===`${P}edit`||id===`${P}del`)){
     const t=await current(pool);
     if(!t||t.status!=='open'){await i.reply({ephemeral:true,content:'Aucune inscription ouverte pour l’instant. Les inscriptions ouvrent avant chaque tournoi du samedi.'});return true;}
+    const mine=(await pool.query(`SELECT slot_name,bonus_label FROM belva_tournament_entries WHERE tournament_id=$1 AND discord_id=$2`,[t.id,i.user.id])).rows[0] as {slot_name:string;bonus_label:string}|undefined;
+    if(id===`${P}del`){
+      if(!mine){await i.reply({ephemeral:true,content:'Tu n’es pas inscrit à ce tournoi.'});return true;}
+      // Retrait seulement tant que le tirage n'a pas eu lieu.
+      await pool.query(`DELETE FROM belva_tournament_entries WHERE tournament_id=$1 AND discord_id=$2 AND EXISTS(SELECT 1 FROM belva_tournaments WHERE id=$1 AND status='open')`,[t.id,i.user.id]);
+      drafts.delete(i.user.id);
+      await i.reply({ephemeral:true,content:`🗑️ Ton call **${mine.slot_name}** est retiré du tournoi. Tu peux te réinscrire avec une autre machine.`});
+      await refreshCard(i.client,pool,t);
+      return true;
+    }
     if(!await linkedRumble(pool,i.user.id)){await i.reply(await linkReply(pool));return true;}
-    await i.showModal(new ModalBuilder().setCustomId(`${P}joinmodal`).setTitle('Inscription au tournoi').addLabelComponents(
-      new LabelBuilder().setLabel('Ta machine').setDescription('Le nom de la slot (ex. Gates of Olympus)').setTextInputComponent(
-        new TextInputBuilder().setCustomId('machine').setStyle(TextInputStyle.Short).setMinLength(2).setMaxLength(80).setRequired(true))));
+    if(id===`${P}edit`&&!mine){await i.reply({ephemeral:true,content:'Tu n’es pas encore inscrit : clique sur **S’inscrire**.'});return true;}
+    const input=new TextInputBuilder().setCustomId('machine').setStyle(TextInputStyle.Short).setMinLength(2).setMaxLength(80).setRequired(true);
+    if(mine)input.setValue(mine.slot_name.slice(0,80));
+    await i.showModal(new ModalBuilder().setCustomId(`${P}joinmodal`).setTitle(mine?'Modifier mon call':'Inscription au tournoi').addLabelComponents(
+      new LabelBuilder().setLabel('Ta machine').setDescription(mine?`Actuellement : ${mine.slot_name} · ${mine.bonus_label}`.slice(0,100):'Le nom de la slot (ex. Gates of Olympus)').setTextInputComponent(input)));
     return true;
   }
   if(i.isChatInputCommand()||(i.isModalSubmit()&&id===`${P}joinmodal`)){
@@ -258,7 +271,7 @@ export async function handleBelvaTournament(i:Interaction,pool?:Pool):Promise<bo
       throw e;
     }
     drafts.delete(i.user.id);
-    await i.update({components:[{type:17,accent_color:ACCENT,components:[T(`✅ **Inscrit !** ${draft.slot.name} · ${o.label}\n-# ${optionText(o)}. Tu peux changer de machine en relançant /tournoi.`)]}] as never[]});
+    await i.update({components:[{type:17,accent_color:ACCENT,components:[T(`✅ **Inscrit !** ${draft.slot.name} · ${o.label}\n-# ${optionText(o)}. Tu peux le modifier ou le retirer depuis la carte du tournoi.`)]}] as never[]});
     await refreshCard(i.client,pool,t);
     return true;
   }

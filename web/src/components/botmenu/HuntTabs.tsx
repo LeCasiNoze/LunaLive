@@ -180,6 +180,9 @@ export function HuntTabs({
   const farmActionBusy = React.useRef(false);
   const [generateCount,setGenerateCount]=React.useState(10);
   const [generateMessage,setGenerateMessage]=React.useState<string|null>(null);
+  const [exportCode,setExportCode]=React.useState<string|null>(null);
+  const [importCode,setImportCode]=React.useState("");
+  const [shareMessage,setShareMessage]=React.useState<string|null>(null);
   const generationRequest=React.useRef<{slug:string,count:number,id:string}|null>(null);
   const generationBusy=React.useRef(false);
 
@@ -275,6 +278,32 @@ export function HuntTabs({
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j?.ok === false) throw new Error(j?.error || `HTTP ${r.status}`);
     return j as T;
+  }
+
+  async function doExportHunt(){
+    if(!canModerate)return;
+    setBusy(true);setErr(null);setShareMessage(null);
+    try{
+      const r=await apiJson<{code:string;kind:"farmed"|"list";count:number;bonuses:number}>(`/calls/${encodeURIComponent(streamerSlug)}/hunt/export`,{method:'POST',body:'{}'});
+      setExportCode(r.code);
+      try{await navigator.clipboard.writeText(r.code);}catch{/* copie manuelle */}
+      setShareMessage(r.kind==='farmed'?`Hunt farmé : ${r.bonuses} bonus avec leurs mises. Code copié, valable 7 jours.`:`Liste de ${r.count} calls à farmer. Code copié, valable 7 jours.`);
+    }catch(e:any){setErr(String(e?.message)==='empty_hunt'?'Le hunt est vide : rien à exporter.':'Export impossible. Réessaie.');}
+    finally{setBusy(false);}
+  }
+  async function doImportHunt(){
+    if(!canModerate||!importCode.trim())return;
+    setBusy(true);setErr(null);setShareMessage(null);
+    try{
+      const r=await apiJson<{kind:"farmed"|"list";imported:number;skipped:number}>(`/calls/${encodeURIComponent(streamerSlug)}/hunt/import`,{method:'POST',body:JSON.stringify({code:importCode})});
+      setImportCode("");
+      setShareMessage(`${r.imported} machine${r.imported>1?'s':''} importée${r.imported>1?'s':''} en tête du hunt${r.kind==='farmed'?' avec leurs mises : tu peux ouvrir':' : à farmer'}${r.skipped?` · ${r.skipped} déjà présente${r.skipped>1?'s':''}`:''}.`);
+      window.dispatchEvent(new Event(CALLS_QUEUE_CHANGED_EVT));
+      await load().catch(()=>{});
+    }catch(e:any){
+      const labels:Record<string,string>={bad_code:'Code invalide (format HUNT-XXXXXX).',unknown_code:'Code inconnu.',expired_code:'Code expiré : demande un nouvel export.',hunt_not_farming:'Repasse en farm pour importer.'};
+      setErr(labels[String(e?.message)]||'Import impossible. Réessaie.');
+    }finally{setBusy(false);}
   }
 
   async function doGenerateHunt(){
@@ -1318,7 +1347,7 @@ async function doPass() {
 
                 <div style={{width:'100%',padding:12,borderRadius:12,border:'1px solid rgba(124,77,255,0.3)'}}>
                   <div style={{fontWeight:950,marginBottom:8}}>Générer un hunt</div>
-                  <div className="muted" style={{fontSize:12,marginBottom:10}}>Pragmatic · Hacksaw / Backseat · Nolimit · AvatarUX · BGaming · ELK</div>
+                  <div className="muted" style={{fontSize:12,marginBottom:10}}>~60 providers Rainbet (Pragmatic, Hacksaw, Nolimit, Relax, Uppercut, Meta Gaming, Black Coffee, Valkyrie, Paperclip…), tirés à parts égales</div>
                   <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
                     <label htmlFor="hunt-generate-count">Machines à ajouter</label>
                     <select id="hunt-generate-count" value={generateCount} disabled={busy} onChange={e=>setGenerateCount(Number(e.target.value))}
@@ -1329,6 +1358,23 @@ async function doPass() {
                   </div>
                   <div className="muted" style={{fontSize:12,marginTop:8}}>Les calls viewers passent avant les machines aléatoires, après le call en cours.</div>
                   {generateMessage?<div role="status" style={{marginTop:8}}>{generateMessage}</div>:null}
+                </div>
+
+                <div style={{width:'100%',padding:12,borderRadius:12,border:'1px solid rgba(124,77,255,0.3)'}}>
+                  <div style={{fontWeight:950,marginBottom:8}}>Partager un hunt</div>
+                  <div className="muted" style={{fontSize:12,marginBottom:10}}>Exporte ce hunt en code (mises comprises s’il est farmé), ou colle le code reçu pour l’ajouter en tête du tien.</div>
+                  <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+                    <SmallBtn disabled={busy} onClick={doExportHunt}>Exporter ce hunt</SmallBtn>
+                    {exportCode?<code style={{padding:'6px 10px',borderRadius:8,background:'#211a32',fontWeight:900,letterSpacing:1,userSelect:'all'}}>{exportCode}</code>:null}
+                  </div>
+                  <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
+                    <label htmlFor="hunt-import-code" className="muted" style={{fontSize:12}}>Code reçu</label>
+                    <input id="hunt-import-code" value={importCode} disabled={busy||opening} placeholder="HUNT-XXXXXX" maxLength={20}
+                      onChange={e=>setImportCode(e.target.value.toUpperCase())}
+                      style={{flex:'1 1 140px',padding:8,borderRadius:8,border:'1px solid rgba(255,255,255,0.12)',background:'rgba(0,0,0,0.12)',color:'inherit'}}/>
+                    <SmallBtn disabled={busy||opening||!importCode.trim()} onClick={doImportHunt}>Importer</SmallBtn>
+                  </div>
+                  {shareMessage?<div role="status" style={{marginTop:8}}>{shareMessage}</div>:null}
                 </div>
 
                 <SmallBtn

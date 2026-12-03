@@ -5,6 +5,7 @@ globalThis.LunaSlotRules = (() => {
       const u = new URL(url);
       if (u.protocol !== "https:") return null;
       const h = u.hostname;
+      if (h === "rainbet.com" || h.endsWith(".rainbet.com")) return "Rainbet";
       if (h === "shuffle.com" || h.endsWith(".shuffle.com")) return "Shuffle";
       if (["celsiuscasino.com","celsiuscasino.co"].some(d => h === d || h.endsWith("." + d))) return "Celsius";
     } catch {}
@@ -20,8 +21,11 @@ globalThis.LunaSlotRules = (() => {
     const bound=allowed.find(t=>t.id===boundId);
     if(bound)return bound;
     if(allowed.length===1)return allowed[0];
-    throw Error(allowed.length ? "Plusieurs casinos ouverts : choisis l’onglet dans l’extension." : "Ouvre Shuffle ou Celsius dans ce navigateur.");
+    throw Error(allowed.length ? "Plusieurs casinos ouverts : choisis l’onglet dans l’extension." : "Ouvre Rainbet, Shuffle ou Celsius dans ce navigateur.");
   }
-  function validSlot(s) {return !!s && typeof s.name==="string" && s.name.trim().length>0 && s.name.length<=180 && typeof s.callId==="string" && s.callId.trim().length>0 && s.callId.length<=100;}
-  return {casino,luna,normalize,chooseTab,validSlot};
+  function validSlot(s) {return !!s && typeof s.name==="string" && s.name.trim().length>0 && s.name.length<=180 && typeof s.callId==="string" && s.callId.trim().length>0 && s.callId.length<=100
+    && (s.rainbetSlug==null || typeof s.rainbetSlug==="string" && /^[a-z0-9-]{1,160}$/.test(s.rainbetSlug));}
+  // Page jeu Rainbet : le slug vient du catalogue LunaLive (API publique Rainbet).
+  function rainbetGameUrl(slug) {return "https://rainbet.com/casino/slots/"+slug;}
+  return {casino,luna,normalize,chooseTab,validSlot,rainbetGameUrl};
 })();

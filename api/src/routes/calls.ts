@@ -312,9 +312,23 @@ callsRouter.delete("/:slug/item/:id", requireAuth, async (req: any, res) => {
     const meta = await getStreamerBySlug(String(req.params.slug));
     if (!meta) return res.status(404).json({ ok: false, error: "streamer_not_found" });
 
-    if (!(await canModOnStreamer(u, meta))) return res.status(403).json({ ok: false, error: "forbidden" });
-
-    const ok = await deleteCallById(pool, meta.id, String(req.params.id));
+    let ok: boolean;
+    if (await canModOnStreamer(u, meta)) {
+      ok = await deleteCallById(pool, meta.id, String(req.params.id));
+    } else {
+      // Un viewer ne retire que son propre call encore en attente (jamais un bonus du hunt).
+      const r = await pool.query(
+        `DELETE FROM calls_queue WHERE streamer_id=$1 AND id::text=$2 AND user_id=$3
+           AND COALESCE(is_bonus,FALSE)=FALSE AND (bet IS NULL OR bet<=0) AND pay IS NULL RETURNING id`,
+        [meta.id, String(req.params.id), Number(u.id)]);
+      if (!r.rowCount) return res.status(403).json({ ok: false, error: "forbidden" });
+      ok = true;
+    }
+    if (ok) {
+      const io = req.app?.locals?.io;
+      io?.to(`obsview:${req.params.slug}`).emit("calls:changed", { action: "sync" });
+      io?.to(`chat:${req.params.slug}`).emit("calls:changed", { action: "remove" });
+    }
     res.json({ ok: true, deleted: ok });
   } catch (e: any) {
     res.status(500).json({ ok: false, error: String(e?.message || "delete_failed") });

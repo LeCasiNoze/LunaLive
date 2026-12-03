@@ -1,8 +1,8 @@
 import * as React from "react";
 const channel="lunalive-hunt-slots-v1";
 type Reply={ok:boolean;message?:string;error?:string};
-type Slot={id?:unknown;slotName?:unknown;provider?:unknown};
-function request(type:string,slot?:{callId:string;name:string;provider:string|null}):Promise<Reply>{
+type Slot={id?:unknown;slotName?:unknown;provider?:unknown;rainbetSlug?:unknown};
+function request(type:string,slot?:{callId:string;name:string;provider:string|null;rainbetSlug:string|null}):Promise<Reply>{
   return new Promise(resolve=>{
     const id=crypto.randomUUID();
     const timeout=window.setTimeout(()=>finish({ok:false,error:type==="open"?"Recherche non confirmée. Vérifie le casino avant de continuer.":"Extension absente. Installe LunaLive — Slots suivantes, puis recharge cette page."}),type==="open"?45000:1800);
@@ -61,7 +61,8 @@ export function useSlotNavigation(scope:string,allowed:boolean){
     if(!active.current && !await activate(ticket))return;
     if(ticket!==epoch.current || !desired.current)return;
     setPending(true);setMessage("Recherche : "+slot.slotName);
-    const result=await request("open",{callId:String(slot.id),name:slot.slotName,provider:typeof slot.provider==="string"?slot.provider:null});
+    const result=await request("open",{callId:String(slot.id),name:slot.slotName,provider:typeof slot.provider==="string"?slot.provider:null,
+      rainbetSlug:typeof slot.rainbetSlug==="string"?slot.rainbetSlug:null});
     if(ticket!==epoch.current)return;
     setPending(false);setMessage(result.message || result.error || "");
     if(!result.ok){active.current=false;void request("disable");}

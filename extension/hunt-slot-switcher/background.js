@@ -35,7 +35,7 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
     }
     if(m?.type==="bind" && !sender.tab) {
       const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
-      if(!rules.casino(tab?.url))throw Error("Ouvre d’abord un onglet Shuffle ou Celsius.");
+      if(!rules.casino(tab?.url))throw Error("Ouvre d’abord un onglet Rainbet, Shuffle ou Celsius.");
       await chrome.storage.session.set({casinoTab:tab.id});
       return {ok:true,message:rules.casino(tab.url)+" sélectionné."};
     }
@@ -77,7 +77,9 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
       if(session.seen.includes(m.slot.callId))return {ok:true,message:"Cette machine a déjà été demandée."};
       const current=await source(id);
       if(job.cancelled || !current || current.generation!==session.generation)throw Error("Recherche annulée.");
-      const result=await chrome.tabs.sendMessage(session.target,{type:"open",slot:m.slot}).catch(error=>{
+      const direct=session.casino==="Rainbet" && m.slot.rainbetSlug;
+      if(direct)await chrome.tabs.update(session.target,{url:rules.rainbetGameUrl(m.slot.rainbetSlug)});
+      const result=direct?{ok:true}:await chrome.tabs.sendMessage(session.target,{type:"open",slot:m.slot}).catch(error=>{
         // The old content script may disappear after its exact card was acknowledged.
         if(job.expectedUrl)return {ok:true};throw error;
       });

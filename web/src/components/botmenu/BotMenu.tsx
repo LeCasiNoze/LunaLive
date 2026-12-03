@@ -44,7 +44,8 @@ export function BotMenu({
 
   // 👇 marque explicitement role comme “lu”
   const { user } = useAuth();
-  const canNavigateSlots = Number(user?.id) === 4 && canMod && slug.toLowerCase() === "lecasinoze";
+  // Extension « slot suivante » : tout streamer/modo qui pilote le hunt (Rainbet, Shuffle, Celsius).
+  const canNavigateSlots = canMod;
   void role;
 
   const [tab, setTab] = React.useState<
@@ -241,6 +242,7 @@ export function BotMenu({
             token={token}
             slug={slug}
             canMod={canMod}
+            myUserId={Number(user?.id) || 0}
             onClose={onClose}
             onRequireLogin={onRequireLogin}
             sendBang={sendBang}

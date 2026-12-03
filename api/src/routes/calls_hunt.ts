@@ -2,6 +2,7 @@ import { manualHuntRecap, manualHuntFarmRecap, manualHuntFinalRecap } from "../h
 import { sendBotChat } from "../calls/commands.js";
 import { shopReplyChunks } from "../automod-shop/rules.js";
 import {generateHuntCalls,validateGeneration} from '../calls/random-hunt.js';
+import { exportHunt, importHunt, HuntShareError } from "../calls/hunt_share.js";
 // api/src/routes/calls_hunt.ts
 import express from "express";
 import { pool } from "../db.js";
@@ -151,7 +152,8 @@ async function loadQueue(streamerId: number) {
       q.bet             AS bet,
       q.pay             AS pay,
       q.is_bonus        AS "isBonus",
-      sc.image_url      AS "imageUrl"
+      sc.image_url      AS "imageUrl",
+      sc.rainbet_slug   AS "rainbetSlug"
     FROM calls_queue q
     LEFT JOIN slots_catalog sc
       ON sc.name_key = q.slot_key
@@ -172,6 +174,7 @@ async function loadQueue(streamerId: number) {
     betEur: x.bet === null || typeof x.bet === "undefined" ? null : Number(x.bet),
     payEur: x.pay === null || typeof x.pay === "undefined" ? null : Number(x.pay),
     imageUrl: x.imageUrl ?? null,
+    rainbetSlug: x.rainbetSlug ?? null,
     isBonus: !!x.isBonus,
   }));
 }
@@ -243,6 +246,36 @@ callsHuntRouter.post("/:slug/hunt/save", async (req: AuthedReq, res) => {
     const id = await archiveCallsHunt(streamer, String(req.body?.title || "").slice(0, 160));
     return res.json({ ok: true, id });
   } catch (error) { console.error(error); return res.status(500).json({ ok: false, error: "server_error" }); }
+});
+
+// Export : code à envoyer (ex. à Belva) ; import : le hunt du code passe en tête de la file.
+callsHuntRouter.post("/:slug/hunt/export", async (req: AuthedReq, res) => {
+  try {
+    const streamer = await getStreamerBySlug(String(req.params.slug));
+    if (!streamer) return res.status(404).json({ ok: false, error: "streamer_not_found" });
+    if (!await canControlStreamer(streamer.id, streamer.ownerUserId, req.user)) return res.status(403).json({ ok: false, error: "forbidden" });
+    return res.json({ ok: true, ...(await exportHunt(pool, streamer.id, Number(req.user.id))) });
+  } catch (error) {
+    if (error instanceof HuntShareError) return res.status(400).json({ ok: false, error: error.message });
+    console.error(error); return res.status(500).json({ ok: false, error: "server_error" });
+  }
+});
+
+callsHuntRouter.post("/:slug/hunt/import", async (req: AuthedReq, res) => {
+  try {
+    const streamer = await getStreamerBySlug(String(req.params.slug));
+    if (!streamer) return res.status(404).json({ ok: false, error: "streamer_not_found" });
+    if (!await canControlStreamer(streamer.id, streamer.ownerUserId, req.user)) return res.status(403).json({ ok: false, error: "forbidden" });
+    await ensureSession(streamer.id);
+    const result = await importHunt(pool, streamer.id, req.body?.code);
+    const io = (req as any).app?.locals?.io;
+    io?.to(`obsview:${req.params.slug}`).emit("calls:changed", { action: "sync" });
+    io?.to(`chat:${req.params.slug}`).emit("calls:changed", { action: "import" });
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    if (error instanceof HuntShareError) return res.status(400).json({ ok: false, error: error.message });
+    console.error(error); return res.status(500).json({ ok: false, error: "server_error" });
+  }
 });
 
 callsHuntRouter.post("/:slug/hunt/generate", async (req:AuthedReq,res)=>{
@@ -353,6 +386,7 @@ callsHuntRouter.get("/:slug/hunt/state", async (req: AuthedReq, res) => {
             username: curCall.username ?? "streamer",
             pos: curCall.pos,
             imageUrl: curCall.imageUrl,
+            rainbetSlug: curCall.rainbetSlug,
           }
         : null,
 
