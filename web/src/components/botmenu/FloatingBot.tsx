@@ -34,7 +34,8 @@ function defaultFabPosition(): FabPosition {
   if (typeof window === "undefined") return { x: FAB_MARGIN, y: FAB_MARGIN };
   return clampFabPosition({
     x: window.innerWidth - FAB_SIZE - 16,
-    y: window.innerHeight - FAB_SIZE - 96,
+    // versions en essai : la saisie du chat est au-dessus du dock, on dégage « Envoyer »
+    y: window.innerHeight - FAB_SIZE - (document.documentElement.dataset.llDesign ? 172 : 96),
   });
 }
 

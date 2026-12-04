@@ -166,3 +166,4 @@
   :root[data-ll-design="aurora"] :is(.livesH1, .lm-logo),
   :root[data-ll-design="aurora"] .lvx-live-card::before { animation: none !important; }
 }
+:root[data-ll-design="aurora"] .lvx-live-grid > .lvx-live-link:first-child .lvx-live-name { font-size: clamp(22px, 2vw, 30px) !important; }
