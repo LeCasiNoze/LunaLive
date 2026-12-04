@@ -587,15 +587,14 @@
 :root[data-ll-design] .sp-offline { border-radius: inherit; }
 
 /* ---------------------------------------------------------------------
-   PAGE STREAM — mobile : lecteur → chaîne → chat
+   PAGE STREAM — mobile (ordre d'origine conservé : lecteur, chat, chaîne)
    --------------------------------------------------------------------- */
-:root[data-ll-design] .mob-root.stream-mobile-experience { display: flex !important; flex-direction: column; gap: 0; }
-:root[data-ll-design] .mob-player-frame { order: 1; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+:root[data-ll-design] .mob-player-frame { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 :root[data-ll-design] .mob-channel-card-v2 {
-  order: 2;
   margin: 0 !important;
   padding: 10px 12px !important;
   border: 0 !important;
+  border-top: 1px solid var(--d-line) !important;
   border-bottom: 1px solid var(--d-line) !important;
   border-radius: 0 !important;
   background: var(--d-surface-solid) !important;
@@ -607,9 +606,8 @@
 :root[data-ll-design] .mob-channel-subline { margin-top: 2px !important; font-size: 12px !important; }
 :root[data-ll-design] .mob-channel-actions .mob-action { min-height: 36px !important; padding: 0 12px !important; }
 :root[data-ll-design] .mob-channel-stats { margin-top: 8px !important; }
-:root[data-ll-design] .mob-chest-trigger { margin-top: 8px !important; border-radius: var(--d-radius-sm) !important; }
+:root[data-ll-design] .mob-chest-trigger { min-height: 46px !important; margin-top: 8px !important; padding: 6px 10px !important; border-radius: var(--d-radius-sm) !important; }
 :root[data-ll-design] .mob-direct-chat {
-  order: 3;
   margin: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -619,7 +617,6 @@
 :root[data-ll-design] .mob-direct-chat__inner { border: 0 !important; border-radius: 0 !important; background: none !important; }
 :root[data-ll-design] .mob-chat-toolbar { border-bottom: 1px solid var(--d-line) !important; background: none !important; }
 :root[data-ll-design] .mob-content-shell {
-  order: 4;
   margin: 14px 12px 0 !important;
   border: 1px solid var(--d-line) !important;
   border-radius: var(--d-radius) !important;
@@ -792,4 +789,57 @@
 @media (min-width: 900px) {
   :root[data-ll-design] .lvx-live-grid > .lvx-live-link:first-child .lvx-live-copy { min-width: 0; flex: 1 1 auto; }
   :root[data-ll-design] .lvx-live-grid > .lvx-live-link:first-child .lvx-live-name { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; }
+}
+
+/* messages sans cadran : ligne de chat compacte (le cadran acheté garde sa carte) */
+:root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) {
+  padding: 7px 10px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: var(--d-radius-sm) !important;
+  outline: 0 !important;
+  transition: background 140ms ease;
+}
+:root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])):hover { background: rgba(255, 255, 255, 0.035) !important; }
+:root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatBodyBubble {
+  margin-top: 2px !important;
+  padding: 0 0 0 34px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatBodyText { font-size: 14px; line-height: 1.45; color: var(--d-ink); }
+
+@media (max-width: 899px) {
+  /* bouton cinéma (et réglages) remontés dans l'en-tête du chat : une rangée de gagnée */
+  :root[data-ll-design] .mob-direct-chat__inner { position: relative; }
+  :root[data-ll-design] .mob-chat-toolbar--compact {
+    position: absolute;
+    top: 0;
+    right: 104px;
+    z-index: 9;
+    height: 48px;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  :root[data-ll-design] .mob-chat-toolbar--compact > div:first-child { display: none; }
+  :root[data-ll-design] .mob-chat-toolbar--compact .mob-action--icon { width: 34px !important; min-height: 32px !important; height: 32px; }
+  /* chat mobile : avatars et pseudos à taille de lecture, pas d'affiche */
+  :root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatAvatarSm,
+  :root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatAvatarSm :is(.chatAvatarBorder, .chatAvatarCircle, .chatAvatarImg) {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    font-size: 10px !important;
+  }
+  :root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatUsername { font-size: 14px !important; }
+  :root[data-ll-design] .chatMsgRow:not([class*="chatFrame--"]):not(:has([class*="chatFrame--"])) .chatBodyText { font-size: 14.5px !important; }
+}
+@media (max-width: 899px) {
+  :root[data-ll-design] .llBotFab { bottom: calc(168px + env(safe-area-inset-bottom)) !important; width: 46px !important; height: 46px !important; }
 }

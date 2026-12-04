@@ -82,3 +82,10 @@
 .llDesignSwitch__item b { display: block; font-size: 13.5px; }
 .llDesignSwitch__item small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; opacity: 0.6; }
 .llDesignSwitch__item--off { border-top: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0 0 12px 12px; margin-top: 4px; }
+/* mobile : pastille ronde en haut à droite, hors de la zone de saisie */
+@media (max-width: 899px) {
+  .llDesignSwitch { left: auto; right: 10px; top: calc(10px + env(safe-area-inset-top)); bottom: auto; flex-direction: column-reverse; align-items: flex-end; }
+  .llDesignSwitch__pill { width: 34px; height: 34px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .llDesignSwitch__pill .llDesignSwitch__chev { display: none; }
+  .llDesignSwitch__pill .llDesignSwitch__dot { width: 16px; height: 16px; flex-basis: 16px; }
+}
