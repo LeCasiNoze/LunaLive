@@ -1,0 +1,168 @@
+/* =====================================================================
+   AURORE LUNAIRE — l'ADN violet de Luna poussé à fond.
+   Aurores animées, verre dépoli, grandes rondeurs, Syne en titres,
+   dégradés violet → cyan → rose, lumière douce.
+   ===================================================================== */
+@property --au-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root[data-ll-design="aurora"] {
+  --d-bg: #070617;
+  --d-bg-2: #0c0a24;
+  --d-surface: rgba(255, 255, 255, 0.045);
+  --d-surface-2: rgba(255, 255, 255, 0.075);
+  --d-surface-solid: rgba(16, 13, 40, 0.82);
+  --d-line: rgba(255, 255, 255, 0.09);
+  --d-line-strong: rgba(255, 255, 255, 0.18);
+  --d-ink: #f6f4ff;
+  --d-ink-2: rgba(232, 228, 255, 0.76);
+  --d-muted: rgba(200, 194, 240, 0.56);
+  --d-accent: #8b7bff;
+  --d-accent-2: #4fd1ff;
+  --d-accent-ink: #ffffff;
+  --d-accent-soft: rgba(139, 123, 255, 0.16);
+  --d-glow: rgba(139, 123, 255, 0.4);
+  --d-live: #ff4d7d;
+  --d-radius: 24px;
+  --d-radius-sm: 14px;
+  --d-input-radius: 16px;
+  --d-font-display: "Syne", "Space Grotesk", system-ui, sans-serif;
+  --d-font-ui: "Space Grotesk", system-ui, sans-serif;
+  --d-font-body: "DM Sans", system-ui, sans-serif;
+  --d-display-weight: 800;
+  --d-display-tracking: -0.035em;
+  --d-topbar-bg: rgba(10, 8, 30, 0.55);
+  --d-btn-bg: linear-gradient(120deg, #8b7bff, #6f8dff 45%, #4fd1ff);
+  --d-nav-active-bg: rgba(255, 255, 255, 0.09);
+  --d-title-fill: linear-gradient(100deg, #ffffff 0%, #d9d2ff 30%, #8b7bff 55%, #4fd1ff 75%, #ff8bd8 100%);
+  --d-hero-bg:
+    radial-gradient(120% 120% at 0% 0%, rgba(139, 123, 255, 0.35), transparent 55%),
+    radial-gradient(100% 120% at 100% 100%, rgba(79, 209, 255, 0.22), transparent 55%),
+    rgba(255, 255, 255, 0.04);
+  --d-chat-bg: rgba(12, 10, 32, 0.72);
+  --d-composer-bg: rgba(12, 10, 32, 0.92);
+  --d-dock-bg: rgba(16, 13, 40, 0.62);
+  --d-fab-bg: linear-gradient(135deg, #8b7bff, #4fd1ff);
+  --d-player-shadow: 0 30px 90px rgba(40, 20, 120, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --d-thumb-fallback:
+    radial-gradient(80% 90% at 20% 20%, rgba(139, 123, 255, 0.45), transparent 60%),
+    radial-gradient(70% 80% at 90% 90%, rgba(79, 209, 255, 0.3), transparent 60%),
+    #100d2a;
+  --d-backdrop: #070617;
+}
+
+/* aurores animées (mesh multi-couches + faisceaux) */
+:root[data-ll-design="aurora"] .app::before {
+  background:
+    radial-gradient(45vw 38vh at 15% 8%, rgba(139, 123, 255, 0.32), transparent 70%),
+    radial-gradient(40vw 34vh at 85% 4%, rgba(79, 209, 255, 0.2), transparent 70%),
+    radial-gradient(50vw 40vh at 70% 95%, rgba(255, 139, 216, 0.14), transparent 70%),
+    radial-gradient(45vw 40vh at 10% 90%, rgba(80, 60, 200, 0.22), transparent 70%),
+    #070617;
+  background-size: 140% 140%;
+  animation: au-mesh 26s ease-in-out infinite alternate;
+}
+@keyframes au-mesh {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 60% 30%; }
+  100% { background-position: 100% 100%; }
+}
+:root[data-ll-design="aurora"] .app::after {
+  content: "";
+  position: fixed;
+  inset: -20% -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(139, 123, 255, 0.12) 46%, transparent 54%),
+    linear-gradient(115deg, transparent 58%, rgba(79, 209, 255, 0.09) 64%, transparent 70%);
+  filter: blur(30px);
+  animation: au-beams 18s ease-in-out infinite alternate;
+}
+@keyframes au-beams { to { transform: translateX(12%) translateY(-4%); } }
+
+/* verre dépoli */
+:root[data-ll-design="aurora"] :is(.lvx-live-card, .lm-card, .dwc-card, .dba-card, .qhc-card, .livesSidebarClips, .sp-channel-card, .sp-content-hub, .sp-chat-rail, .lm-hero, .mob-content-shell, .lm-search-row) {
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+}
+:root[data-ll-design="aurora"] .lvx-live-card { background: rgba(255, 255, 255, 0.05) !important; }
+:root[data-ll-design="aurora"] .lvx-live-card:hover { box-shadow: 0 30px 70px rgba(40, 20, 120, 0.5), 0 0 0 1px rgba(139, 123, 255, 0.45) !important; }
+
+/* bordure dégradée rotative sur la carte à la une */
+:root[data-ll-design="aurora"] .lvx-live-grid > .lvx-live-link:first-child .lvx-live-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--au-angle), #8b7bff, #4fd1ff, #ff8bd8, #8b7bff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: au-spin 6s linear infinite;
+}
+@keyframes au-spin { to { --au-angle: 360deg; } }
+:root[data-ll-design="aurora"] .lvx-live-grid > .lvx-live-link:first-child .lvx-live-body {
+  background: radial-gradient(120% 100% at 100% 0%, rgba(139, 123, 255, 0.18), transparent 60%) !important;
+}
+
+/* titres : dégradé qui scintille */
+:root[data-ll-design="aurora"] :is(.livesH1, .lm-logo) {
+  background-size: 220% 100% !important;
+  animation: au-shine 7s ease-in-out infinite alternate !important;
+}
+@keyframes au-shine { to { background-position: 100% 0; } }
+:root[data-ll-design="aurora"] .livesHeader { border-bottom: 0 !important; }
+
+/* nav en capsule de verre */
+:root[data-ll-design="aurora"] .llNav {
+  flex: 0 1 auto !important;
+  margin: 0 auto;
+  padding: 4px !important;
+  border: 1px solid var(--d-line) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+:root[data-ll-design="aurora"] .llNavBtn.active { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 18px rgba(139, 123, 255, 0.25) !important; }
+
+/* pastille live douce */
+:root[data-ll-design="aurora"] :is(.lvx-pill.is-live, .lm-pill-live, .sp-status-pill--live, .mob-status-pill--live) {
+  background: linear-gradient(120deg, #ff4d7d, #ff8bd8) !important;
+  box-shadow: 0 6px 22px rgba(255, 77, 125, 0.45) !important;
+}
+
+/* stream */
+:root[data-ll-design="aurora"] .sp-player-shell { border-radius: 28px !important; }
+:root[data-ll-design="aurora"] .sp-chat-rail { border-radius: 28px !important; }
+:root[data-ll-design="aurora"] .llcHeaderTitle {
+  background: linear-gradient(100deg, #fff, #8b7bff 60%, #4fd1ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root[data-ll-design="aurora"] .llcInput { background: rgba(255, 255, 255, 0.05) !important; }
+:root[data-ll-design="aurora"] .mob-channel-card-v2 { background: rgba(16, 13, 40, 0.7) !important; backdrop-filter: blur(20px); }
+
+/* dock mobile en verre */
+:root[data-ll-design="aurora"] .bt-bar { border-radius: 28px !important; }
+:root[data-ll-design="aurora"] .bt-tab { border-radius: 22px !important; }
+:root[data-ll-design="aurora"] .bt-tab.active { background: linear-gradient(135deg, rgba(139, 123, 255, 0.35), rgba(79, 209, 255, 0.2)) !important; }
+
+@media (max-width: 899px) {
+  /* le flou plein écran coûte cher sur téléphone : aurores figées */
+  :root[data-ll-design="aurora"] .app::before,
+  :root[data-ll-design="aurora"] .app::after { animation: none; }
+  :root[data-ll-design="aurora"] :is(.lm-card, .lm-hero, .mob-content-shell, .lm-search-row) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: rgba(18, 15, 44, 0.85) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ll-design="aurora"] .app::before,
+  :root[data-ll-design="aurora"] .app::after,
+  :root[data-ll-design="aurora"] :is(.livesH1, .lm-logo),
+  :root[data-ll-design="aurora"] .lvx-live-card::before { animation: none !important; }
+}

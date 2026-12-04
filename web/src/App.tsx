@@ -1,5 +1,6 @@
 // web/src/App.tsx
 import * as React from "react";
+import { DesignSwitcher } from "./design/DesignSwitcher";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import { useIsMobile } from "./hooks/useIsMobile";
@@ -35,6 +36,7 @@ const UsernameFxLabPage = React.lazy(() => import("./pages/UsernameFxLabPage"));
 const DevSpecialEventsPage = React.lazy(() => import("./pages/DevSpecialEventsPage"));
 // Catalogue complet des cosmétiques + obtentions actuelles/proposées (non listé)
 const SkinsCataloguePage = React.lazy(() => import("./pages/SkinsCataloguePage"));
+const DesignShowroomPage = React.lazy(() => import("./design/DesignShowroomPage"));
 
 // Lazy load heavy admin pages for performance
 const AdminPage = React.lazy(() => import("./pages/AdminPage"));
@@ -412,6 +414,7 @@ function AppInner() {
           <Route path="/dev/username-effects" element={<UsernameFxLabPage />} />
           <Route path="/dev/special-events" element={<DevSpecialEventsPage />} />
           <Route path="/skins-catalogue" element={<SkinsCataloguePage />} />
+          <Route path="/design" element={<DesignShowroomPage />} />
           <Route path="/participer" element={<ParticipatePage />} />
           <Route path="/devenir-streamer" element={<BecomeStreamerPage />} />
           <Route path="/oauth/done" element={<LoadingFallback />} />
@@ -492,6 +495,8 @@ function AppInner() {
         {!hideChrome && <Footer />}
 
         {isMobile && !hideChrome && location.pathname !== "/profile" && <BottomTabs />}
+
+        {!isOverlayRoute && <DesignSwitcher />}
 
         {!isStandaloneReferral && (
           <>

@@ -334,8 +334,8 @@ function ChatHeader(props: {
   };
   return (
     // une seule ligne compacte : titre + rôle inline + actions à droite
-    <div style={{ padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{ fontWeight: 800, fontSize: 14, letterSpacing: 0.2 }}>Chat</div>
+    <div className="llcHeader" style={{ padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: 8 }}>
+      <div className="llcHeaderTitle" style={{ fontWeight: 800, fontSize: 14, letterSpacing: 0.2 }}>Chat</div>
       <div style={{ opacity: 0.6, fontSize: 11, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {props.join?.role ? props.join.role : ""}
         {props.isBanned ? " • banni" : props.isTimedOut ? ` • timeout ${fmtRemaining(props.timeoutUntil)}` : ""}
@@ -344,6 +344,7 @@ function ChatHeader(props: {
       {props.onOpenPopup ? (
         <button
           type="button"
+          className="llcHeadBtn"
           style={headBtn}
           onClick={props.onOpenPopup}
           title="Ouvrir le chat dans une fenêtre séparée"
@@ -355,6 +356,7 @@ function ChatHeader(props: {
       {!props.compact && props.canManageSettings ? (
         <button
           type="button"
+          className="llcHeadBtn"
           style={{ ...headBtn, background: "rgba(255,255,255,0.06)" }}
           onClick={props.onClickGear}
           title="Options du chat"
@@ -2531,6 +2533,7 @@ function openChatPopup() {
      ========================================================= */
   return (
     <div
+      className="llcRoot"
       style={{ height: "100%", display: "flex", flexDirection: "column" }}
       onClick={() => {
         if (!menuJustOpened.current) {
@@ -2656,7 +2659,7 @@ function openChatPopup() {
       )}
 
       {/* zone scroll + jump */}
-      <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
+      <div className="llcScrollWrap" style={{ flex: 1, minHeight: 0, position: "relative" }}>
         <div
           ref={listRef}
           onScroll={onScrollList}
@@ -2826,6 +2829,7 @@ function openChatPopup() {
          INPUT (✅ new layout)
          ========================================================= */}
       <div
+        className="llcComposer"
         style={{
           padding: 12,
           paddingBottom: 12 + (isCoarse ? kbInset : 0),
@@ -2873,9 +2877,10 @@ function openChatPopup() {
         ) : null}
 
         {/* row 2: composer */}
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="llcComposerRow" style={{ display: "flex", gap: 10 }}>
           <textarea
             ref={inputRef}
+            className="llcInput"
             disabled={!canSend || sending}
             value={input}
             rows={1}
@@ -3015,6 +3020,7 @@ function openChatPopup() {
           {/* emoji juste à côté d'Envoyer (économie de place, retour Lucas) */}
           <button
             type="button"
+            className="llcEmojiBtn"
             onClick={(e) => {
               e.stopPropagation();
               onClickEmoji();
@@ -3037,6 +3043,7 @@ function openChatPopup() {
           </button>
 
           <button
+            className="llcSendBtn"
             onClick={(e) => {
               e.stopPropagation();
               send();
