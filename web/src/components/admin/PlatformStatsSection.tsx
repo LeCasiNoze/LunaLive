@@ -8,6 +8,15 @@ interface PlatformStats {
   users: { total: number; newThisMonth: number; newToday: number };
   streamers: { total: number; live: number };
   casinos: { published: number };
+  siteVisits?: {
+    uniqueToday: number;
+    uniqueWeek: number;
+    uniqueMonth: number;
+    newWeek: number;
+    viewsWeek: number;
+    sectionsWeek: { section: string; visitors: number; views: number }[];
+    sourcesWeek: { source: string; visitors: number }[];
+  } | null;
   viewers: { current: number; uniqueThisMonth: number; sessionsThisMonth: number; avgSessionSec: number };
   streams: { sessionsThisMonth: number; totalMinutesThisMonth: number };
   server: {
@@ -168,6 +177,43 @@ export function PlatformStatsSection({ adminKey }: { adminKey: string }) {
           <div style={{ fontSize: 24, fontWeight: 800 }}>{fmtDuration(viewers.avgSessionSec)}</div>
         </div>
       </div>
+
+      {/* Visites du site (compteur front, depuis le 5 déc. 2026) */}
+      {stats.siteVisits ? (
+        <>
+          <SectionTitle>Visites du site</SectionTitle>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 10 }}>
+            <StatCard label="Visiteurs aujourd'hui" value={stats.siteVisits.uniqueToday} accent="#f59e0b" />
+            <StatCard label="Visiteurs 7 jours" value={stats.siteVisits.uniqueWeek} sub={`${stats.siteVisits.viewsWeek} pages vues`} />
+            <StatCard label="Nouveaux 7 jours" value={`+${stats.siteVisits.newWeek}`} accent="#60a5fa" />
+            <StatCard label="Visiteurs 30 jours" value={stats.siteVisits.uniqueMonth} />
+            <StatCard
+              label="CheckTaSlot 7 jours"
+              value={stats.siteVisits.sectionsWeek.filter((r) => r.section === "casinos" || r.section === "casino-fiche").reduce((n, r) => n + r.visitors, 0)}
+              sub="liste + fiches casinos"
+              accent="#22c55e"
+            />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, marginBottom: 4, fontSize: 13 }}>
+            <div style={{ padding: "12px 14px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.03)" }}>
+              <div style={{ fontSize: 11, opacity: 0.6, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>Pages (7 jours)</div>
+              {stats.siteVisits.sectionsWeek.length === 0 ? <div style={{ opacity: 0.5 }}>Aucune visite encore</div> : stats.siteVisits.sectionsWeek.map((r) => (
+                <div key={r.section} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+                  <span>{r.section}</span><span style={{ opacity: 0.75 }}><b>{r.visitors}</b> visiteurs · {r.views} vues</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ padding: "12px 14px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.10)", background: "rgba(255,255,255,0.03)" }}>
+              <div style={{ fontSize: 11, opacity: 0.6, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>Provenance (7 jours)</div>
+              {stats.siteVisits.sourcesWeek.length === 0 ? <div style={{ opacity: 0.5 }}>Aucune donnée encore</div> : stats.siteVisits.sourcesWeek.map((r) => (
+                <div key={r.source} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}>
+                  <span>{r.source}</span><b>{r.visitors}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : null}
 
       {/* Croissance utilisateurs */}
       <SectionTitle>Utilisateurs</SectionTitle>

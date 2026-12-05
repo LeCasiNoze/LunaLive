@@ -5,6 +5,7 @@ import { mig156_chat_votes } from "./mig156_chat_votes.js";
 import { mig157_slot_tierlists } from "./mig157_slot_tierlists.js";
 import { mig158_hunt_exports } from "./mig158_hunt_exports.js";
 import { mig159_slots_rainbet_slug } from "./mig159_slots_rainbet_slug.js";
+import { mig160_site_page_views } from "./mig160_site_page_views.js";
 import {mig152_multichat_audience} from "./mig152_multichat_audience.js";
 import {mig150_multichat_bridge} from "./mig150_multichat_bridge.js";
 import {mig151_call_external_identity} from "./mig151_call_external_identity.js";
@@ -353,6 +354,7 @@ export async function migrateAll(pool: Pool) {
   await mig157_slot_tierlists(pool);
   await mig158_hunt_exports(pool);
   await mig159_slots_rainbet_slug(pool);
+  await mig160_site_page_views(pool);
 
   // Rumble migrations
   await mig040_rumble_info(pool);

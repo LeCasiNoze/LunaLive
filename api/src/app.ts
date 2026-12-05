@@ -157,6 +157,7 @@ import { igWebhookRouter } from "./ig_dm_scheduler.js";
 import { igConfigRouter } from "./routes/ig_config.js";
 import { igCollaborationsRouter } from "./routes/ig_collaborations.js";
 import { fsbAffiPagesRouter, publicAffiPagesRouter } from "./routes/affi_pages.js";
+import { siteVisitsRouter } from "./routes/site_visits.js";
 
 export function createApp() {
   const app = express();
@@ -237,6 +238,7 @@ export function createApp() {
   app.use("/api", igConfigRouter);
   app.use("/api", igCollaborationsRouter);
   app.use("/api", publicAffiPagesRouter);
+  app.use("/api", siteVisitsRouter);
   app.use("/api", fsbAffiPagesRouter);
   app.use("/api", expensesRouter);
   app.use("/api", fsbDashboardRouter);

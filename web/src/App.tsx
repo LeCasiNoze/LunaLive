@@ -99,12 +99,19 @@ import { installFxScrollPause } from "./lib/fxScrollPause";
 import { LevelUpToast } from "./components/LevelUpToast";
 import { me } from "./lib/api";
 import { loadToken } from "./lib/storage";
+import { trackPageView } from "./lib/siteVisits";
 
 function AppInner() {
   const location = useLocation();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const { logout, token, setAuth } = useAuth();
+  const { logout, token, setAuth, user } = useAuth();
+  const userIdRef = React.useRef<number | null>(null);
+  userIdRef.current = user?.id ?? null;
+
+  React.useEffect(() => {
+    trackPageView(location.pathname, userIdRef.current);
+  }, [location.pathname]);
 
   // Capture UTM params on every route change (in case user navigates from
   // an ad-tagged URL into the app). No-op if no utm_* params present.

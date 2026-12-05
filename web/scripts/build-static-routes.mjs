@@ -32,7 +32,7 @@ const staticRouteMetadata = {
       <h2 style="font-size:18px;color:#7c4dff;margin:20px 0 10px;">Comment sont évalués les casinos ?</h2>
       <p style="font-size:15px;line-height:1.7;margin-bottom:14px;color:#444;">Nos streamers testent chaque casino en conditions réelles : dépôts, sessions de jeu en live, retraits et contact avec le support. Les casinos qui refusent des retraits sans raison valable ou qui appliquent des conditions abusives sont signalés publiquement avec les détails.</p>
       <h2 style="font-size:18px;color:#7c4dff;margin:20px 0 10px;">Casinos partenaires de la communauté</h2>
-      <p style="font-size:15px;line-height:1.7;margin-bottom:14px;color:#444;">Brutalcasino, Hypebet et d'autres casinos partenaires sont évalués régulièrement par les streamers LunaLive. Les bonus, les tours gratuits et les conditions sont vérifiés directement sur la plateforme. Consultez chaque fiche casino pour les avis détaillés de la communauté.</p>
+      <p style="font-size:15px;line-height:1.7;margin-bottom:14px;color:#444;">Rainbet et Celsius sont les casinos partenaires de LunaLive, utilisés régulièrement en live par nos streamers. Les bonus, les tours gratuits et les conditions sont vérifiés directement sur la plateforme. Consultez chaque fiche casino pour les avis détaillés de la communauté.</p>
       <p style="font-size:14px;line-height:1.6;margin-bottom:8px;color:#555;">18+ uniquement. Le jeu peut créer une dépendance. Joueurs Info Service : 09 74 75 13 13 (7j/7, gratuit).</p>`,
       links: [
         { href: '/browse', text: '🧭 Voir les streamers' },

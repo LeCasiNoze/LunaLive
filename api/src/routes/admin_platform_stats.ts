@@ -124,6 +124,46 @@ adminPlatformStatsRouter.get(
       Promise.resolve(Math.floor(process.uptime())),
     ]);
 
+    let siteVisits: any = null;
+    try {
+      const [totals, sections, sources] = await Promise.all([
+        pool.query(`
+          SELECT
+            COUNT(DISTINCT visitor_id) FILTER (WHERE created_at >= date_trunc('day', NOW() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS today,
+            COUNT(DISTINCT visitor_id) FILTER (WHERE created_at >= NOW() - INTERVAL '7 days') AS week,
+            COUNT(DISTINCT visitor_id) AS month,
+            COUNT(DISTINCT visitor_id) FILTER (WHERE first_visit AND created_at >= NOW() - INTERVAL '7 days') AS new_week,
+            COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '7 days') AS views_week
+          FROM site_page_views
+          WHERE created_at >= NOW() - INTERVAL '30 days'
+        `),
+        pool.query(`
+          SELECT section, COUNT(DISTINCT visitor_id)::int AS visitors, COUNT(*)::int AS views
+          FROM site_page_views
+          WHERE created_at >= NOW() - INTERVAL '7 days'
+          GROUP BY section ORDER BY visitors DESC, views DESC LIMIT 12
+        `),
+        pool.query(`
+          SELECT COALESCE(utm_source, referrer_host, 'direct') AS source, COUNT(DISTINCT visitor_id)::int AS visitors
+          FROM site_page_views
+          WHERE created_at >= NOW() - INTERVAL '7 days' AND (first_visit OR utm_source IS NOT NULL OR referrer_host IS NOT NULL)
+          GROUP BY 1 ORDER BY 2 DESC LIMIT 8
+        `),
+      ]);
+      const t = totals.rows[0] || {};
+      siteVisits = {
+        uniqueToday: Number(t.today || 0),
+        uniqueWeek: Number(t.week || 0),
+        uniqueMonth: Number(t.month || 0),
+        newWeek: Number(t.new_week || 0),
+        viewsWeek: Number(t.views_week || 0),
+        sectionsWeek: sections.rows,
+        sourcesWeek: sources.rows,
+      };
+    } catch {
+      siteVisits = null;
+    }
+
     // Pool stats capturés APRÈS les queries pour refléter l'état repos
     const dbPool = {
       total: pool.totalCount,
@@ -146,6 +186,7 @@ adminPlatformStatsRouter.get(
       casinos: {
         published: publishedCasinos,
       },
+      siteVisits,
       viewers: {
         current: currentViewers,
         uniqueThisMonth: uniqueViewersMonth,
