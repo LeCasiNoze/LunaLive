@@ -4,7 +4,6 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /impersonate
 Disallow: /popout
-Disallow: /design
 
 User-agent: GPTBot
 Allow: /
