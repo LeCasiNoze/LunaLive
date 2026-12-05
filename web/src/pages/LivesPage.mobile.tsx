@@ -1226,19 +1226,13 @@ export default function LivesPageMobile(props: Props) {
   const TabRewards = (
     <>
       <div className="lm-section-head">
-        <h2 className="lm-section-title">Roue quotidienne</h2>
+        <h2 className="lm-section-title">Récompenses du jour</h2>
       </div>
-      <DailyWheelCard />
-
-      <div className="lm-section-head">
-        <h2 className="lm-section-title">Agenda et bonus</h2>
+      <div className="hrc-stack">
+        <DailyWheelCard />
+        <DailyBonusAccessCard />
+        <QuestsHomeCard />
       </div>
-      <DailyBonusAccessCard />
-
-      <div className="lm-section-head">
-        <h2 className="lm-section-title">Quêtes</h2>
-      </div>
-      <QuestsHomeCard />
     </>
   );
 
